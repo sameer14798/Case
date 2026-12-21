@@ -143,7 +143,7 @@ function page(i){
  `<button class="sm" id="addb">➕ બાકી ઉમેરો</button><h2>ફ્યુલ ભર્યું</h2><div class="row"><b>ફ્યુલ</b><input type="number" inputmode="decimal" id="fu" value="${d.fu}"></div>
  <h2>ભૂલ (કમિશનમાંથી કપાશે)</h2><div class="row"><b>ભૂલ</b><input type="number" inputmode="decimal" id="bh" value="${d.bh}"></div>
  <h2>ઉપાડ (ચોખ્ખા કમિશનમાંથી કપાશે)</h2><div class="row"><b>ઉપાડ</b><input type="number" inputmode="decimal" id="up" value="${d.up||''}"></div>
- <h2>ઉપાડ પાછો આવ્યો (ચોખ્ખા કમિશનમાં પાછો ઉમેરાશે)</h2><div class="row"><b>પાછો</b><input type="number" inputmode="decimal" id="ub" value="${d.ub||''}"></div>
+ ${N(d.ub)?`<div class="row"><b>↩ પાછો</b><input type="number" inputmode="decimal" id="ub" value="${d.ub}"></div>`:`<button class="sm" id="addub" style="font-size:15px;margin-top:4px">↩ ઉપાડ પાછો</button>`}
  <div class="tot"><div><span>રોકડ</span><span id="tc"></span></div><div><span>ઓનલાઇન</span><span id="to"></span></div><div><span>બાકી</span><span id="tb"></span></div><div><span>ફ્યુલ</span><span id="tf"></span></div>
  <div class="f"><span>કુલ</span><span id="tt"></span></div><div><span>કમિશન <button id="pm">−</button> <b id="pc"></b>% <button id="pp">+</button></span><span id="cm"></span></div><div><span>ભૂલ (કપાશે)</span><span id="tbh"></span></div><div><span>ઉપાડ (કપાશે)</span><span id="tup"></span></div><div><span>ઉપાડ પાછો (+)</span><span id="tub"></span></div><div class="f"><span>ચોખ્ખું કમિશન</span><span id="nc"></span></div></div>
  <button class="save" id="sv">${cur.edit?'💾 ફેરફાર સેવ કરો':'💾 સેવ કરો ('+fmt(dt)+')'}</button><span id="ms">${!cur.edit&&hc(i,dt)?'✓ આ તારીખનું સેવ કરેલું છે':''}</span>`;
@@ -169,6 +169,7 @@ function page(i){
  q('pm').onclick=()=>st(-0.1);q('pp').onclick=()=>st(0.1);
  q('hs').onclick=()=>{location.hash='h'+i};q('cp').onclick=()=>setPin('h',i,()=>page(i));
  q('clr').onclick=()=>{const b=q('clr');if(b.dataset.arm){delete S.d[i+'|'+dt+ek];save();page(i)}else{b.dataset.arm=1;b.textContent='પાક્કું? ફરી દબાવો'}};
+ if(q('addub'))q('addub').onclick=()=>{q('addub').outerHTML='<div class="row"><b>↩ પાછો</b><input type="number" inputmode="decimal" id="ub" value=""></div>';q('ub').focus()};
  q('addo').onclick=()=>{d.o.push('');save();page(i)};q('addb').onclick=()=>{d.b.push({n:'',a:''});save();page(i)};
  app.onclick=e=>{const t=e.target;if(t.dataset.ro!==undefined){d.o.splice(+t.dataset.ro,1);save();page(i)}else if(t.dataset.rb!==undefined){d.b.splice(+t.dataset.rb,1);save();page(i)}};
  if(q('cnl'))q('cnl').onclick=()=>{delete S.d[i+'|'+dt+ek];cur.edit=null;save();location.hash='h'+i};
