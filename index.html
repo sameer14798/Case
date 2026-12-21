@@ -125,7 +125,8 @@ function monthText(i,m,r){
 }
 function adminHome(){
  app.oninput=app.onchange=app.onclick=null;unl={};unv={};cur.edit=null;cur.addb=0;
- app.innerHTML='<button class="back" onclick="location.hash=\'\'">← પાછળ</button><div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>🔐 એડમિન</h1>'+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='s${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='h${i}'">📊 હિસાબ</button><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<div id="addbox"><button class="big" id="addsm" style="color:var(--ac)">➕ સેલ્સમેન ઉમેરો</button></div><button class="big" onclick="location.hash=\'o\'" style="margin:14px 0 20px;padding:12px;font-size:15px;text-align:center;color:var(--mu)">🔑 માલિક / PIN રીસેટ</button>';
+ app.innerHTML='<button class="back" id="lgo" style="color:#dc2626;font-weight:700">🚪 લૉગઆઉટ</button><div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>🔐 એડમિન</h1>'+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='s${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='h${i}'">📊 હિસાબ</button><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<div id="addbox"><button class="big" id="addsm" style="color:var(--ac)">➕ સેલ્સમેન ઉમેરો</button></div><button class="big" onclick="location.hash=\'o\'" style="margin:14px 0 20px;padding:12px;font-size:15px;text-align:center;color:var(--mu)">🔑 માલિક / PIN રીસેટ</button>';
+ q('lgo').onclick=adminLogout;
  q('addsm').onclick=()=>{q('addbox').innerHTML='<div class="row"><input id="nn" placeholder="નવા સેલ્સમેનનું નામ"><button class="sm" id="nok">ઉમેરો</button></div>';q('nn').focus();q('nok').onclick=()=>{const v=q('nn').value.trim();if(v){S.names.push(v);save();adminHome()}}};
 }
 function page(i){
@@ -258,15 +259,17 @@ function home(){
  app.oninput=app.onchange=app.onclick=null;unl={};unv={};own=false;cur.edit=null;cur.addb=0;
  app.innerHTML='<div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>કેશ કાઉન્ટ</h1><div style="font-size:13px;color:var(--mu);margin-bottom:6px">'+ST+'</div>'+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='v${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<button class="big" onclick="location.hash=\'a\'" style="margin:22px 0 20px;padding:14px;font-size:17px;text-align:center;color:var(--ac)">🔐 એડમિન લૉગિન</button>';
 }
+const ADM=()=>{try{return localStorage.getItem('cc_admin')==='1'}catch(e){return false}};
+function adminLogout(){try{localStorage.removeItem('cc_admin')}catch(e){}own=false;unl={};unv={};if(location.hash)location.hash='';else route()}
 function adminGate(){
- const go=()=>{own=true;adminHome()};
- if(own)return go();
+ const go=()=>{own=true;try{localStorage.setItem('cc_admin','1')}catch(e){}adminHome()};
+ if(own||ADM())return go();
  if(!S.owner)return setPin('o',0,go);
  const t=m=>askPin('એડમિન PIN',p=>hs(p)===S.owner?go():t('ખોટો PIN'),m);t();
 }
 function ownerGate(){
  const go=()=>{own=true;ownerPanel()};
- if(own)return go();
+ if(own||ADM())return go();
  if(!S.owner)return setPin('o',0,go);
  const t=m=>askPin('માલિક PIN',p=>hs(p)===S.owner?go():t('ખોટો PIN'),m);t();
 }
@@ -280,7 +283,7 @@ function ownerPanel(){
   else if(ds.dl!==undefined){if(ds.arm){delSm(+ds.dl);ownerPanel()}else{ds.arm=1;t.textContent='પાક્કું? ડેટા પણ જશે'}}
   else if(t.id==='op')setPin('o',0,ownerPanel)};
 }
-function route(){const h=location.hash.slice(1),m=/^([shv])(\d+)$/.exec(h);if(m&&S.names[+m[2]]!==undefined&&!S.gone[+m[2]]){const i=+m[2],c=m[1];if(c==='v')gate('v',i,()=>hist(i,true));else gate('h',i,()=>c==='s'?page(i):hist(i,false))}else if(h==='o')ownerGate();else if(h==='a')adminGate();else home();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1),m=/^([shv])(\d+)$/.exec(h);if(m&&S.names[+m[2]]!==undefined&&!S.gone[+m[2]]){const i=+m[2],c=m[1];if(c==='v')gate('v',i,()=>hist(i,true));else gate('h',i,()=>c==='s'?page(i):hist(i,false))}else if(h==='o')ownerGate();else if(h==='a'||(!h&&ADM()))adminGate();else home();window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();connect();
 setInterval(()=>{const b=document.getElementById('sync');b.textContent=ST.startsWith('☁️')?'☁️ સિંક ચાલુ':ST.startsWith('⏳')?'⏳ સિંક…':ST.startsWith('📴')?'📴 ઓફલાઇન':'⚠️ સિંક સમસ્યા';b.style.background=ST.startsWith('☁️')?'#16a34a':'#dc2626'},1000);
 addEventListener('offline',()=>{ST='📴 ઇન્ટરનેટ બંધ છે'});
