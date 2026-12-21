@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="gu"><head><meta charset="utf-8"><title>UMIYA ENTERPRISES</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d21;--mu:#6b7280;--ac:#0f766e;--bd:#dfe3e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b2026;--tx:#eef0f2;--mu:#9aa3ad;--ac:#2dd4bf;--bd:#2c343c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;font-size:16px}
+.w{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0}h2{font-size:16px;margin:22px 0 8px;color:var(--mu)}
+.brand{background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;text-align:center;font-weight:800;font-size:21px;padding:16px 10px;border-radius:14px;line-height:1.35;letter-spacing:.5px;box-shadow:0 4px 14px #dc262655}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hd input{padding:8px;font-size:15px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+.big{display:block;width:100%;padding:20px;margin:10px 0;font-size:20px;font-weight:600;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;text-align:left;cursor:pointer}
+.nr{display:flex;gap:8px;align-items:stretch}.nr .big{margin:6px 0}
+.nr .sb{color:#fff;border:0;flex:1}
+.ab{display:flex;flex-direction:column;gap:6px;margin:6px 0}.ab .big{margin:0;padding:8px 10px;font-size:14px;text-align:center;white-space:nowrap;flex:1}
+.wa{display:block;text-decoration:none;text-align:center;background:#16a34a;color:#fff;border:0;width:auto;white-space:nowrap}
+a.wa.s{display:inline-block;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:600}
+.row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;margin:6px 0}
+.row b{width:78px}.row input{flex:1;min-width:0;padding:8px;font-size:16px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.row .amt{width:90px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mu)}
+.row input.n{max-width:90px}
+.tot{background:var(--ac);color:#fff;border-radius:12px;padding:14px;margin-top:20px}
+.tot div{display:flex;justify-content:space-between;padding:5px 0;font-size:17px}.tot .f{border-top:1px solid #fff6;margin-top:6px;padding-top:10px;font-weight:700;font-size:20px}
+.tot button{padding:6px 12px;font-size:15px;font-weight:600;border:0;border-radius:6px;cursor:pointer}
+.back{background:none;border:0;color:var(--ac);font-size:16px;padding:8px 0;cursor:pointer}
+.sm{font-size:13px;color:var(--mu);background:none;border:0;cursor:pointer;text-decoration:underline}
+.save{display:block;width:100%;margin-top:18px;padding:16px;font-size:18px;font-weight:700;background:var(--ac);color:#fff;border:0;border-radius:12px;cursor:pointer}
+#ms{display:block;text-align:center;margin:8px 0 24px;color:var(--ac);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--bd)}th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}
+.pay{display:flex;justify-content:space-between;padding:8px 12px;font-size:17px;font-weight:700;color:var(--ac)}
+.pin{font-size:32px;letter-spacing:12px;text-align:center;width:100%;padding:14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
+.err{color:#dc2626;text-align:center;min-height:22px;margin-top:8px}
+.bk{border-radius:12px;padding:12px;margin:8px 0;border:2px solid}
+.bk.bad{background:rgba(239,68,68,.16);border-color:#ef4444}.bk.ok{background:rgba(34,197,94,.18);border-color:#22c55e}
+.bk .bt{display:flex;justify-content:space-between;font-size:18px}.bk .bs{color:var(--mu);font-size:13px;margin:2px 0 8px}
+.bk input{width:100%;padding:8px;font-size:16px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);margin-bottom:8px}
+.bk{display:flex;flex-direction:column}.bk .bt{order:0}.bk .bs{order:1}.bk .ba{order:2;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin-bottom:2px}.bk input{order:3;margin:8px 0 0}.bk .jm{padding:8px 10px;font-size:13px;white-space:nowrap}.bk a.wa.s{padding:8px 10px;font-size:13px}
+.bk .jm{padding:8px 12px;font-size:14px;font-weight:700;border:0;border-radius:8px;background:#16a34a;color:#fff;cursor:pointer}
+#sync{position:fixed;right:10px;top:6px;padding:4px 10px;border-radius:16px;font-size:12px;font-weight:700;color:#fff;background:#16a34a;z-index:9;pointer-events:none}body{padding-bottom:90px}
+</style></head><body><div class="w" id="app"></div><div id="sync"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const fbCfg={apiKey:"AIzaSyDMxcLwQLrQroOdl8YSCFT3VSABdOZd2_I",authDomain:"umiya-cash-37c94.firebaseapp.com",projectId:"umiya-cash-37c94",storageBucket:"umiya-cash-37c94.firebasestorage.app",messagingSenderId:"1698488538",appId:"1:1698488538:web:53e10eb0b0ed33cc1545e3"};
+const fb=getFirestore(initializeApp(fbCfg));
+const FBDB={
+ collection:c=>({onSnapshot:(ok,er)=>onSnapshot(collection(fb,c),sn=>ok({docs:sn.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:sn.metadata}),er)}),
+ doc:p=>({set:o=>setDoc(doc(fb,p),o),delete:()=>deleteDoc(doc(fb,p)),onSnapshot:(ok,er)=>onSnapshot(doc(fb,p),sn=>ok({exists:sn.exists(),data:()=>sn.data(),metadata:sn.metadata}),er)})
+};
+const D=[[500,'₹ 500 નોટ'],[200,'₹ 200 નોટ'],[100,'₹ 100 નોટ'],[50,'₹ 50 નોટ'],[20,'₹ 20 નોટ'],[10,'₹ 10 નોટ'],[10,'₹ 10 સિક્કો'],[5,'₹ 5 સિક્કો'],[2,'₹ 2 સિક્કો'],[1,'₹ 1 સિક્કો']];
+const CL=['#0f766e','#1d4ed8','#b45309','#7e22ce','#be123c','#0e7490','#4d7c0f','#a21caf'];
+let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સેલ્સમેન 3','સેલ્સમેન 4'],d:{},h:{}};
+try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
+S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.gone=S.gone||{};
+let DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const LS={h:{},bk:{},cfg:''};
+const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
+const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0});
+const lsave=()=>{try{localStorage.setItem('cc2',JSON.stringify(S))}catch(e){}};
+const save=()=>{lsave();push()};
+function push(){
+ if(!DB||!synced)return;
+ try{
+  ['h','bk'].forEach(c=>{const cu=S[c],pv=LS[c];
+   Object.keys(cu).forEach(k=>{const j=JSON.stringify(cu[k]);if(pv[k]!==j){pv[k]=j;DB.doc(c+'/'+enc(k)).set(JSON.parse(j)).catch(()=>{ST='⚠️ સેવ ન થયું'})}});
+   Object.keys(pv).forEach(k=>{if(!(k in cu)){delete pv[k];DB.doc(c+'/'+enc(k)).delete().catch(()=>{ST='⚠️ સેવ ન થયું'})}})});
+  const cg=cfgOf(S);if(cg!==LS.cfg){LS.cfg=cg;DB.doc('cfg/main').set(JSON.parse(cg)).catch(()=>{ST='⚠️ સેવ ન થયું'})}
+ }catch(e){}
+}
+function refresh(){const h=location.hash.slice(1);if(!h||/^[hv]\d+$/.test(h))route()}
+function applyCfgData(m){if(m.names&&m.names.length)S.names=m.names;S.pin=m.pin||{};S.vpin=m.vpin||{};S.owner=m.owner||undefined;S.gone=m.gone||{};if(m.bkm)S.bkm=1}
+async function connect(){
+ let db=FBDB;
+ if(!db){ST='📴 ફક્ત આ મોબાઇલમાં સેવ થાય છે';refresh();return}
+ const RM={h:null,bk:null,cfg:undefined};let ready=false;
+ setTimeout(()=>{if(!ready){ST='📴 સિંક થઈ શક્યું નથી (ફક્ત આ મોબાઇલ)';refresh()}},10000);
+ const err=e=>{ST='⚠️ સિંક એરર '+((e&&e.code)||'');refresh()};
+ const first=()=>{
+  ready=true;DB=db;const flag=(()=>{try{return localStorage.getItem('cc_sync')}catch(e){return null}})();
+  ['h','bk'].forEach(c=>{const m=RM[c];LS[c]={};Object.keys(m).forEach(k=>{LS[c][k]=JSON.stringify(m[k])});if(flag)S[c]={};Object.keys(m).forEach(k=>{S[c][k]=JSON.parse(LS[c][k])})});
+  if(RM.cfg){applyCfgData(RM.cfg);LS.cfg=cfgOf(S)}else LS.cfg='';
+  try{localStorage.setItem('cc_sync','1')}catch(e){}
+  synced=true;ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';lsave();push();refresh();
+ };
+ const tryFirst=()=>{if(RM.h&&RM.bk&&RM.cfg!==undefined)first()};
+ ['h','bk'].forEach(c=>db.collection(c).onSnapshot(sn=>{
+  const m={};sn.docs.forEach(d=>{m[dec(d.id)]=d.data()});
+  if(!ready){if(sn.metadata.fromCache)return;RM[c]=m;tryFirst();return}
+  const nj={};Object.keys(m).forEach(k=>{nj[k]=JSON.stringify(m[k])});
+  if(JSON.stringify(nj)===JSON.stringify(LS[c]))return;
+  LS[c]=nj;S[c]={};Object.keys(m).forEach(k=>{S[c][k]=JSON.parse(nj[k])});lsave();refresh();
+ },err));
+ db.doc('cfg/main').onSnapshot(sn=>{
+  const m=sn.exists?sn.data():null;
+  if(!ready){if(sn.metadata.fromCache)return;RM.cfg=m;tryFirst();return}
+  if(!m||cfgOf(m)===LS.cfg)return;
+  applyCfgData(m);LS.cfg=cfgOf(S);lsave();refresh();
+ },err);
+}
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const fmt=d=>d.split('-').reverse().join('-');
+const cur={date:today(),month:today().slice(0,7),edit:null};
+const get=(i,dt,e)=>{const k=i+'|'+dt+(e?'|e':'');return S.d[k]||(S.d[k]={c:Array(10).fill(''),o:[''],b:Array.from({length:5},()=>({n:'',a:''})),fu:'',bh:''})};
+const N=v=>parseFloat(v)||0, R=v=>'₹ '+Math.round(v*100)/100;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sum=(r,k)=>r.reduce((s,x)=>s+(x[k]||0),0);
+const hc=(i,dt)=>Object.keys(S.h).filter(k=>k.startsWith(i+'|'+dt)).length;
+const app=document.getElementById('app'),q=s=>document.getElementById(s);
+const WA=t=>'https://wa.me/?text='+encodeURIComponent(t);
+if(!S.bkm){Object.entries(S.h).forEach(([k,v])=>{((v.snap&&v.snap.b)||[]).forEach((x,n)=>{if(!((x.n&&x.n.trim())||N(x.a)))return;const id='m'+k+n;S.bk[id]={id,i:v.i,date:v.date,name:(x.n||'').trim(),amt:N(x.a),mob:'',paid:false}})});S.bkm=1;save()}
+function waBk(b){
+ const t=`નમસ્તે ${b.name||''},\nUMIYA ENTERPRISES તરફથી યાદ: ${fmt(b.date)} નું ${R(b.amt)} બાકી છે. કૃપા કરીને જલ્દી ચૂકવણી કરશો. 🙏`;
+ let n=(b.mob||'').replace(/\D/g,'');if(n.length===10)n='91'+n;
+ return 'https://wa.me/'+n+'?text='+encodeURIComponent(t);
+}
+function dayText(i,dt,ex){
+ const r=Object.values(S.h).filter(x=>x.i===i&&x.date===dt);if(ex&&(ex.tot>0||ex.bh>0))r.push(ex);
+ const g=k=>R(sum(r,k));
+ return `*UMIYA ENTERPRISES*\n📅 ${fmt(dt)}\n👤 ${S.names[i]}\n💵 રોકડ: ${g('cash')}\n📱 ઓનલાઇન: ${g('on')}\n⏳ બાકી: ${g('bk')}\n⛽ ફ્યુલ: ${g('fu')}\n─────\n*કુલ: ${g('tot')}*\nકમિશન: ${g('cm')}\n❌ ભૂલ: ${g('bh')}\n💸 ઉપાડ: ${g('up')}\n✅ *ચોખ્ખું કમિશન: ${g('nc')}*`;
+}
+function monthText(i,m,r){
+ const by={};r.forEach(x=>{const o=by[x.date]||(by[x.date]={cm:0,bh:0,fu:0,up:0});o.cm+=x.cm;o.bh+=x.bh;o.up+=x.up||0;o.fu+=x.fu||0});
+ return `*UMIYA ENTERPRISES*\n📆 હિસાબ: ${m.split('-').reverse().join('-')}\n👤 ${S.names[i]}\n\n`+Object.keys(by).sort().map(d=>`${fmt(d)}: કમિશન ${R(by[d].cm)} | ભૂલ ${R(by[d].bh)} | ઉપાડ ${R(by[d].up)}`).join('\n')+`\n─────\nકુલ કમિશન: ${R(sum(r,'cm'))}\n❌ કુલ ભૂલ: ${R(sum(r,'bh'))}\n💸 કુલ ઉપાડ: ${R(sum(r,'up'))}\n✅ *આપવાના: ${R(sum(r,'nc'))}*`;
+}
+function home(){
+ app.oninput=app.onchange=app.onclick=null;unl={};unv={};own=false;cur.edit=null;
+ app.innerHTML='<div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>કેશ કાઉન્ટ</h1><div style="font-size:13px;color:var(--mu);margin-bottom:6px">'+ST+'</div>'+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='s${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='h${i}'">📊 હિસાબ</button><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<div id="addbox"><button class="big" id="addsm" style="color:var(--ac)">➕ સેલ્સમેન ઉમેરો</button></div><button class="big" onclick="location.hash=\'o\'" style="margin:14px 0 20px;padding:12px;font-size:15px;text-align:center;color:var(--mu)">🔑 માલિક / PIN રીસેટ</button>';
+ q('addsm').onclick=()=>{q('addbox').innerHTML='<div class="row"><input id="nn" placeholder="નવા સેલ્સમેનનું નામ"><button class="sm" id="nok">ઉમેરો</button></div>';q('nn').focus();q('nok').onclick=()=>{const v=q('nn').value.trim();if(v){S.names.push(v);save();home()}}};
+}
+function page(i){
+ const dt=cur.date,ek=cur.edit?'|e':'',d=get(i,dt,cur.edit);let last={};if(!d.o)d.o=[d.on||''];
+ app.onclick=null;
+ app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button>${cur.edit?`<div style="background:#f59e0b;color:#000;padding:10px;border-radius:10px;margin:8px 0">✏️ એડિટ મોડ: ફેરફાર સેવ કરશો તો જૂની એન્ટ્રી બદલાઈ જશે. <button class="sm" id="cnl" style="color:#000">✖ રદ કરો</button></div>`:''}
+ <div class="hd"><h1 id="nm">${esc(S.names[i])}</h1><input type="date" id="dt" value="${dt}" ${cur.edit?'disabled':''}></div>
+ <div class="nr"><button class="big" id="hs" style="color:var(--ac);margin:10px 0;padding:14px;flex:1">📊 હિસાબ</button><a class="big wa" id="wa" target="_blank" rel="noopener" style="margin:10px 0;padding:14px;font-size:17px">📲 WhatsApp</a></div>
+ <button class="sm" id="rn">નામ બદલો</button> · <button class="sm" id="cp">PIN બદલો</button>
+ <h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>નોટ / સિક્કા (ફક્ત નંગ લખો)</span><button class="sm" id="clr" style="color:#dc2626;white-space:nowrap">🗑 ક્લિયર</button></h2>`+
+ D.map((x,k)=>`<div class="row"><b>${x[1]}</b><input class="n" type="number" inputmode="numeric" min="0" data-c="${k}" value="${d.c[k]}"><span class="amt" id="a${k}"></span></div>`).join('')+
+ `<h2>ઓનલાઇન પેમેન્ટ</h2><div class="row"><b>ઓનલાઇન</b><input type="number" inputmode="decimal" data-o="0" value="${d.o[0]}"></div>`+d.o.slice(1).map((v,k)=>`<div class="row"><b>ઓનલાઇન ${k+2}</b><input type="number" inputmode="decimal" data-o="${k+1}" value="${v}"><button class="sm" data-ro="${k+1}">✕</button></div>`).join('')+`<button class="sm" id="addo">➕ ઓનલાઇન ઉમેરો</button>
+ <h2>બાકી પેમેન્ટ (કોનું કેટલું)</h2>`+
+ d.b.map((x,k)=>`<div class="row"><input placeholder="નામ" data-bn="${k}" value="${esc(x.n)}"><input class="n" type="number" inputmode="decimal" placeholder="રકમ" data-ba="${k}" value="${x.a}">${k>=5?`<button class="sm" data-rb="${k}">✕</button>`:''}</div>`).join('')+
+ `<button class="sm" id="addb">➕ બાકી ઉમેરો</button><h2>ફ્યુલ ભર્યું</h2><div class="row"><b>ફ્યુલ</b><input type="number" inputmode="decimal" id="fu" value="${d.fu}"></div>
+ <h2>ભૂલ (કમિશનમાંથી કપાશે)</h2><div class="row"><b>ભૂલ</b><input type="number" inputmode="decimal" id="bh" value="${d.bh}"></div>
+ <h2>ઉપાડ (ચોખ્ખા કમિશનમાંથી કપાશે)</h2><div class="row"><b>ઉપાડ</b><input type="number" inputmode="decimal" id="up" value="${d.up||''}"></div>
+ <div class="tot"><div><span>રોકડ</span><span id="tc"></span></div><div><span>ઓનલાઇન</span><span id="to"></span></div><div><span>બાકી</span><span id="tb"></span></div><div><span>ફ્યુલ</span><span id="tf"></span></div>
+ <div class="f"><span>કુલ</span><span id="tt"></span></div><div><span>કમિશન <button id="pm">−</button> <b id="pc"></b>% <button id="pp">+</button></span><span id="cm"></span></div><div><span>ભૂલ (કપાશે)</span><span id="tbh"></span></div><div><span>ઉપાડ (કપાશે)</span><span id="tup"></span></div><div class="f"><span>ચોખ્ખું કમિશન</span><span id="nc"></span></div></div>
+ <button class="save" id="sv">${cur.edit?'💾 ફેરફાર સેવ કરો':'💾 સેવ કરો ('+fmt(dt)+')'}</button><span id="ms">${!cur.edit&&hc(i,dt)?'✓ આ તારીખનું સેવ કરેલું છે':''}</span>`;
+ function calc(){
+  let cash=0;D.forEach((x,k)=>{const v=x[0]*N(d.c[k]);cash+=v;q('a'+k).textContent=R(v)});
+  const bk=d.b.reduce((s,x)=>s+N(x.a),0),on=d.o.reduce((s,v)=>s+N(v),0),tot=cash+on+bk+N(d.fu),pc=(d.p===undefined?2:d.p),cm=tot*pc/100,nc=cm-N(d.bh)-N(d.up);
+  q('tc').textContent=R(cash);q('to').textContent=R(on);q('tb').textContent=R(bk);q('tf').textContent=R(N(d.fu));
+  q('tt').textContent=R(tot);q('cm').textContent=R(cm);q('tbh').textContent='− '+R(N(d.bh));q('tup').textContent='− '+R(N(d.up));q('pc').textContent=pc;q('nc').textContent=R(nc);
+  last={i,date:dt,cash,on,bk,fu:N(d.fu),tot,pc,cm,bh:N(d.bh),up:N(d.up),nc};
+  q('wa').href=WA(dayText(i,dt,last));
+ }
+ app.oninput=e=>{const t=e.target;
+  if(t.dataset.c!==undefined)d.c[t.dataset.c]=t.value;
+  else if(t.dataset.bn!==undefined)d.b[t.dataset.bn].n=t.value;
+  else if(t.dataset.ba!==undefined)d.b[t.dataset.ba].a=t.value;
+  else if(t.dataset.o!==undefined)d.o[t.dataset.o]=t.value;
+  else if(t.id&&t.id!=='dt')d[t.id]=t.value;
+  else return;
+  lsave();q('ms').textContent='';calc()};
+ app.onchange=e=>{if(e.target.id==='dt'&&e.target.value){cur.date=e.target.value;page(i)}};
+ q('rn').onclick=()=>{const h=q('nm');const inp=document.createElement('input');inp.value=S.names[i];inp.style.cssText='font-size:18px;padding:6px;width:55%';h.replaceWith(inp);inp.focus();inp.onblur=()=>{S.names[i]=inp.value.trim()||S.names[i];save();page(i)}};
+ const st=v=>{d.p=Math.round(((d.p===undefined?2:d.p)+v)*10)/10;lsave();q('ms').textContent='';calc()};
+ q('pm').onclick=()=>st(-0.1);q('pp').onclick=()=>st(0.1);
+ q('hs').onclick=()=>{location.hash='h'+i};q('cp').onclick=()=>setPin('h',i,()=>page(i));
+ q('clr').onclick=()=>{const b=q('clr');if(b.dataset.arm){delete S.d[i+'|'+dt+ek];save();page(i)}else{b.dataset.arm=1;b.textContent='પાક્કું? ફરી દબાવો'}};
+ q('addo').onclick=()=>{d.o.push('');save();page(i)};q('addb').onclick=()=>{d.b.push({n:'',a:''});save();page(i)};
+ app.onclick=e=>{const t=e.target;if(t.dataset.ro!==undefined){d.o.splice(+t.dataset.ro,1);save();page(i)}else if(t.dataset.rb!==undefined){d.b.splice(+t.dataset.rb,1);save();page(i)}};
+ if(q('cnl'))q('cnl').onclick=()=>{delete S.d[i+'|'+dt+ek];cur.edit=null;save();location.hash='h'+i};
+ q('sv').onclick=()=>{
+  last.snap=JSON.parse(JSON.stringify(d));
+  const E=cur.edit,k=E||(i+'|'+dt+'|'+Date.now());last.k=k;last.ts=E?((S.h[E]&&S.h[E].ts)||Date.now()):Date.now();S.h[k]=last;
+  const keep=new Set();
+  d.b.forEach((x,n)=>{const nm=x.n.trim();if(!(nm||N(x.a)))return;let b=E&&(Object.values(S.bk).find(z=>z.src===k&&z.idx===n)||S.bk['m'+k+n]);
+   if(b){b.name=nm;b.amt=N(x.a);b.src=k;b.idx=n}else{const id='b'+Date.now()+Math.random().toString(36).slice(2,6);const pv=Object.values(S.bk).filter(z=>z.i===i&&z.name.toLowerCase()===nm.toLowerCase()&&z.mob).pop();b=S.bk[id]={id,i,date:dt,name:nm,amt:N(x.a),mob:pv?pv.mob:'',paid:false,src:k,idx:n}}keep.add(b.id)});
+  if(E){Object.values(S.bk).filter(b=>(b.src===k||b.id.startsWith('m'+k))&&!keep.has(b.id)).forEach(b=>delete S.bk[b.id]);delete S.d[i+'|'+dt+'|e'];cur.edit=null;save();location.hash='h'+i;return}
+  {const p=d.p;delete S.d[i+'|'+dt];const nd=get(i,dt);if(p!==undefined)nd.p=p}
+  save();page(i);q('ms').textContent='✓ સેવ થયું — '+fmt(dt)};
+ calc();
+}
+function delBkOf(k){
+ const x=S.h[k];if(!x)return;
+ Object.keys(S.bk).forEach(id=>{const b=S.bk[id];if(b.src===k||id.startsWith('m'+k))delete S.bk[id]});
+ ((x.snap&&x.snap.b)||[]).forEach(r=>{const nm=(r.n||'').trim(),a=N(r.a);if(!(nm||a))return;const id=Object.keys(S.bk).find(z=>{const b=S.bk[z];return !b.src&&b.i===x.i&&b.date===x.date&&b.name===nm&&b.amt===a});if(id)delete S.bk[id]});
+}
+function detail(x,ro){
+ const s=x.snap,L=(a,b)=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${a}</span><b>${b}</b></div>`;
+ let h=L('💵 રોકડ',R(x.cash))+L('📱 ઓનલાઇન',R(x.on))+L('⏳ બાકી',R(x.bk))+(ro?'':L('⛽ ફ્યુલ',R(x.fu)))+L('કુલ',R(x.tot))+L('કમિશન '+x.pc+'%',R(x.cm))+L('❌ ભૂલ કપાઈ',R(x.bh))+L('💸 ઉપાડ કપાયો',R(x.up||0))+L('ચોખ્ખું કમિશન',R(x.nc));
+ if(s){
+  const nt=D.map((z,k)=>N(s.c[k])?`${z[1]}: ${N(s.c[k])} = ${R(z[0]*N(s.c[k]))}`:'').filter(Boolean);
+  const bk=s.b.filter(z=>z.n||N(z.a)).map(z=>`${esc(z.n||'-')}: ${R(N(z.a))}`);
+  const ol=(s.o||[]).filter(v=>N(v)).map(v=>R(N(v)));if(ol.length>1)h+='<div style="margin-top:6px;color:var(--mu)">ઓનલાઇન: '+ol.join(' + ')+'</div>';
+  if(nt.length)h+='<div style="margin-top:6px;color:var(--mu)">'+nt.join('<br>')+'</div>';
+  if(bk.length)h+='<div style="margin-top:6px;color:var(--mu)">બાકી:<br>'+bk.join('<br>')+'</div>';
+ }
+ if(!ro&&x.snap)h+=`<button class="jm" data-edit="${x.k}" style="margin-top:8px">✏️ એડિટ કરો</button>`;
+ return `<tr><td colspan="7" style="text-align:left;background:var(--bg);font-size:15px">${h}</td></tr>`;
+}
+function dtab(r,i0,m,ro){
+ const tm=x=>x.ts?' · '+new Date(x.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+ return `<table><tr><th>તારીખ</th><th>કમિશન</th><th>ભૂલ</th><th>ઉપાડ</th><th>ચોખ્ખું</th>${ro?'':'<th>ફ્યુલ</th>'}<th></th></tr>`+
+ r.map(x=>`<tr><td><button class="sm" data-open="${x.k}" style="color:var(--ac);font-size:14px">${fmt(x.date)}${tm(x)} ▾</button></td><td>${R(x.cm)}</td><td>${R(x.bh)}</td><td>${R(x.up||0)}</td><td>${R(x.nc)}</td>${ro?'':`<td>${R(x.fu||0)}</td>`}<td>${ro?'':`${x.snap?`<button class="sm" data-edit="${x.k}" style="text-decoration:none">✏️</button> `:''}<button class="sm" data-del="${x.k}">✕</button>`}</td></tr>`+(cur.open===x.k?detail(x,ro):'')).join('')+
+ `<tr class="t"><td>કુલ</td><td>${R(sum(r,'cm'))}</td><td>${R(sum(r,'bh'))}</td><td>${R(sum(r,'up'))}</td><td>${R(sum(r,'nc'))}</td>${ro?'':`<td>${R(sum(r,'fu'))}</td>`}<td></td></tr></table><div class="pay"><span>આ મહિને આપવાના</span><span>${R(sum(r,'nc'))}</span></div>${ro?'':`<div class="pay" style="color:var(--tx)"><span>⛽ આ મહિને કુલ ફ્યુલ</span><span>${R(sum(r,'fu'))}</span></div>`}<div style="padding:0 8px"><a class="wa s" target="_blank" rel="noopener" href="${esc(WA(monthText(i0,m,r)))}">📲 આ મહિનો WhatsApp</a></div>`;
+}
+function hist(i0,ro){
+ cur.edit=null;const m=cur.month;
+ const all=Object.entries(S.h).map(([k,v])=>({...v,k})).filter(x=>x.i===i0).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+ const mm={};all.forEach(x=>{const k=x.date.slice(0,7);(mm[k]||(mm[k]=[])).push(x)});
+ const ks=Object.keys(mm).sort().reverse();
+ const L=Object.values(S.bk).filter(b=>b.i===i0).sort((a,b)=>(a.paid-b.paid)||(a.date<b.date?1:-1));
+ const pend=sum(L.filter(b=>!b.paid),'amt');
+ const html=`<button class="back" onclick="location.hash='${ro?'':'s'+i0}'">← પાછળ</button><h1>${esc(S.names[i0])} · ${ro?'👁 વ્યૂ':'હિસાબ'}</h1><h2>મહિના પ્રમાણે (મહિના પર ક્લિક કરો)</h2><div class="row" style="display:block;overflow-x:auto"><table><tr><th>મહિનો</th><th>કમિશન</th><th>ભૂલ</th><th>ઉપાડ</th><th>ચોખ્ખું</th>${ro?'':'<th>ફ્યુલ</th>'}</tr>`+
+ (ks.length?ks.map(k=>{const r=mm[k];return `<tr><td><button class="sm" data-mo="${k}" style="color:var(--ac);font-size:15px;${k===m?'font-weight:700':''}">${k.split('-').reverse().join('-')} ${k===m?'▴':'▾'}</button></td><td>${R(sum(r,'cm'))}</td><td>${R(sum(r,'bh'))}</td><td>${R(sum(r,'up'))}</td><td>${R(sum(r,'nc'))}</td>${ro?'':`<td>${R(sum(r,'fu'))}</td>`}</tr>`+(k===m?`<tr><td colspan="${ro?5:6}" style="padding:0 0 10px">${dtab(r,i0,k,ro)}</td></tr>`:'')}).join(''):'<tr><td colspan="'+(ro?5:6)+'">કોઈ ડેટા નથી</td></tr>')+`</table></div>`+
+ `<h2>બાકી પેમેન્ટ યાદી · કુલ બાકી ${R(pend)}</h2>`+(L.length?L.map(b=>`<div class="bk ${b.paid?'ok':'bad'}"><div class="bt"><b>${esc(b.name||'-')}</b><span>${R(b.amt)}</span></div><div class="bs">${fmt(b.date)}${b.paid&&b.pd?' · જમા '+fmt(b.pd):''}</div>`+
+  (ro?(b.mob?`<div class="bs">📞 ${esc(b.mob)}</div>`:''):`<input type="tel" inputmode="tel" placeholder="📞 મોબાઇલ નંબર" data-mob="${b.id}" value="${esc(b.mob||'')}">`)+
+  `<div class="ba"><a class="wa s" id="w${b.id}" target="_blank" rel="noopener" href="${esc(waBk(b))}">📲 WhatsApp</a>`+(ro?'':`<button class="jm" data-pay="${b.id}">${b.paid?'↩ પાછું બાકી':'✅ જમા પૈસા'}</button><button class="sm" data-bdel="${b.id}">✕</button>`)+`</div></div>`).join(''):'<div class="row">કોઈ બાકી પેમેન્ટ નથી</div>');
+ app.innerHTML=html;app.onchange=null;
+ app.oninput=e=>{const t=e.target;if(t.dataset.mob!==undefined){const b=S.bk[t.dataset.mob];b.mob=t.value;save();const a=q('w'+b.id);if(a)a.href=waBk(b)}};
+ app.onclick=e=>{const t=e.target,ds=t.dataset||{};
+  if(ds.mo){cur.month=cur.month===ds.mo?'':ds.mo;cur.open=null;hist(i0,ro);return}
+  if(ds.open){cur.open=cur.open===ds.open?null:ds.open;hist(i0,ro);return}
+  if(ro)return;
+  if(ds.edit){const x=S.h[ds.edit];if(!x||!x.snap)return;S.d[x.i+'|'+x.date+'|e']=JSON.parse(JSON.stringify(x.snap));cur.edit=ds.edit;cur.date=x.date;location.hash='s'+x.i;return}
+  if(ds.pay){const b=S.bk[ds.pay];b.paid=!b.paid;b.pd=b.paid?today():'';save();hist(i0,ro);return}
+  const k=ds.del||ds.bdel;if(!k)return;
+  if(t.dataset.arm){if(ds.del){delBkOf(k);delete S.h[k]}else delete S.bk[k];save();hist(i0,ro)}else{t.dataset.arm=1;t.textContent='પાક્કું?'}};
+}
+let unl={},unv={},own=false;
+const hs=s=>{let x=5381;for(const c of 'cc'+s)x=((x<<5)+x+c.charCodeAt(0))|0;return String(x)};
+function askPin(t,cb,msg){
+ app.oninput=app.onchange=app.onclick=null;
+ app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button><h1>${esc(t)}</h1><input class="pin" id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div class="err">${msg||''}</div>`;
+ const p=q('pn');p.focus();p.oninput=()=>{p.value=p.value.replace(/\D/g,'');if(p.value.length===4)cb(p.value)};
+}
+function setPin(kind,i,done,msg){
+ const nm=kind==='o'?'માલિક':S.names[i]+(kind==='v'?' (વ્યૂ)':' (હિસાબ)');
+ askPin(nm+': નવો 4 અંકનો PIN',a=>askPin('PIN ફરી લખો',b=>{
+  if(a!==b)return setPin(kind,i,done,'PIN મેળ ખાતા નથી, ફરી લખો');
+  if(kind==='o')S.owner=hs(a);else if(kind==='v')S.vpin[i]=hs(a);else S.pin[i]=hs(a);save();done()}),msg);
+}
+function gate(kind,i,then){
+ const st=kind==='v'?S.vpin:S.pin,un=kind==='v'?unv:unl;
+ if(un[i])return then();
+ if(!st[i])return setPin(kind,i,()=>{un[i]=1;then()});
+ const t=m=>askPin(S.names[i]+(kind==='v'?' (વ્યૂ)':'')+' નો PIN',p=>hs(p)===st[i]?(un[i]=1,then()):t('ખોટો PIN'),m);t();
+}
+function ownerGate(){
+ const go=()=>{own=true;ownerPanel()};
+ if(own)return go();
+ if(!S.owner)return setPin('o',0,go);
+ const t=m=>askPin('માલિક PIN',p=>hs(p)===S.owner?go():t('ખોટો PIN'),m);t();
+}
+function delSm(i){S.gone[i]=1;delete S.pin[i];delete S.vpin[i];Object.keys(S.h).forEach(k=>{if(S.h[k].i===i)delete S.h[k]});Object.keys(S.d).forEach(k=>{if(k.startsWith(i+'|'))delete S.d[k]});Object.keys(S.bk).forEach(k=>{if(S.bk[k].i===i)delete S.bk[k]});save()}
+function ownerPanel(){
+ app.oninput=app.onchange=null;
+ app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button><h1>PIN રીસેટ</h1><p style="color:var(--mu)">રીસેટ પછી ખોલશે ત્યારે નવો PIN સેટ કરવો પડશે.</p>`+S.names.map((n,i)=>S.gone[i]?'':`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b id="rnm${i}" style="width:auto">${esc(n)}</b><span><button class="sm" data-rn="${i}">✏️ નામ બદલો</button> <button class="sm" data-dl="${i}" style="color:#dc2626">🗑 ડિલીટ</button></span></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span>હિસાબ PIN: ${S.pin[i]?'છે':'નથી'}</span><button class="sm" data-r="h${i}">રીસેટ</button></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span>વ્યૂ PIN: ${S.vpin[i]?'છે':'નથી'}</span><button class="sm" data-r="v${i}">રીસેટ</button></div></div>`).join('')+`<div class="row"><b style="flex:1">માલિક PIN</b><button class="sm" id="op">બદલો</button></div>`;
+ app.onclick=e=>{const t=e.target,ds=t.dataset,k=ds.r;
+  if(k!==undefined){if(ds.arm){if(k[0]==='v')delete S.vpin[k.slice(1)];else delete S.pin[k.slice(1)];save();ownerPanel()}else{ds.arm=1;t.textContent='પાક્કું?'}}
+  else if(ds.rn!==undefined){const i=+ds.rn,h=q('rnm'+i),inp=document.createElement('input');inp.value=S.names[i];inp.style.cssText='font-size:16px;padding:6px;width:50%';h.replaceWith(inp);inp.focus();inp.onblur=()=>{S.names[i]=inp.value.trim()||S.names[i];save();ownerPanel()}}
+  else if(ds.dl!==undefined){if(ds.arm){delSm(+ds.dl);ownerPanel()}else{ds.arm=1;t.textContent='પાક્કું? ડેટા પણ જશે'}}
+  else if(t.id==='op')setPin('o',0,ownerPanel)};
+}
+function route(){const h=location.hash.slice(1),m=/^([shv])(\d+)$/.exec(h);if(m&&S.names[+m[2]]!==undefined&&!S.gone[+m[2]]){const i=+m[2],c=m[1];if(c==='v')gate('v',i,()=>hist(i,true));else gate('h',i,()=>c==='s'?page(i):hist(i,false))}else if(h==='o')ownerGate();else home();window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();connect();
+setInterval(()=>{const b=document.getElementById('sync');b.textContent=ST.startsWith('☁️')?'☁️ સિંક ચાલુ':ST.startsWith('⏳')?'⏳ સિંક…':ST.startsWith('📴')?'📴 ઓફલાઇન':'⚠️ સિંક સમસ્યા';b.style.background=ST.startsWith('☁️')?'#16a34a':'#dc2626'},1000);
+addEventListener('offline',()=>{ST='📴 ઇન્ટરનેટ બંધ છે'});
+addEventListener('online',()=>{if(synced)ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ'});
+</script></body></html>
