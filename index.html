@@ -124,7 +124,7 @@ function monthText(i,m,r){
  return `*UMIYA ENTERPRISES*\n📆 હિસાબ: ${m.split('-').reverse().join('-')}\n👤 ${S.names[i]}\n\n`+Object.keys(by).sort().map(d=>`${fmt(d)}: કમિશન ${R(by[d].cm)} | ભૂલ ${R(by[d].bh)} | ઉપાડ ${R(by[d].up)}`).join('\n')+`\n─────\nકુલ કમિશન: ${R(sum(r,'cm'))}\n❌ કુલ ભૂલ: ${R(sum(r,'bh'))}\n💸 કુલ ઉપાડ: ${R(sum(r,'up'))}\n✅ *આપવાના: ${R(sum(r,'nc'))}*`;
 }
 function home(){
- app.oninput=app.onchange=app.onclick=null;unl={};unv={};own=false;cur.edit=null;
+ app.oninput=app.onchange=app.onclick=null;unl={};unv={};own=false;cur.edit=null;cur.addb=0;
  app.innerHTML='<div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>કેશ કાઉન્ટ</h1><div style="font-size:13px;color:var(--mu);margin-bottom:6px">'+ST+'</div>'+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='s${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='h${i}'">📊 હિસાબ</button><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<div id="addbox"><button class="big" id="addsm" style="color:var(--ac)">➕ સેલ્સમેન ઉમેરો</button></div><button class="big" onclick="location.hash=\'o\'" style="margin:14px 0 20px;padding:12px;font-size:15px;text-align:center;color:var(--mu)">🔑 માલિક / PIN રીસેટ</button>';
  q('addsm').onclick=()=>{q('addbox').innerHTML='<div class="row"><input id="nn" placeholder="નવા સેલ્સમેનનું નામ"><button class="sm" id="nok">ઉમેરો</button></div>';q('nn').focus();q('nok').onclick=()=>{const v=q('nn').value.trim();if(v){S.names.push(v);save();home()}}};
 }
@@ -185,7 +185,7 @@ function page(i){
 function delBkOf(k){
  const x=S.h[k];if(!x)return;
  Object.keys(S.bk).forEach(id=>{const b=S.bk[id];if(b.src===k||id.startsWith('m'+k))delete S.bk[id]});
- ((x.snap&&x.snap.b)||[]).forEach(r=>{const nm=(r.n||'').trim(),a=N(r.a);if(!(nm||a))return;const id=Object.keys(S.bk).find(z=>{const b=S.bk[z];return !b.src&&b.i===x.i&&b.date===x.date&&b.name===nm&&b.amt===a});if(id)delete S.bk[id]});
+ ((x.snap&&x.snap.b)||[]).forEach(r=>{const nm=(r.n||'').trim(),a=N(r.a);if(!(nm||a))return;const id=Object.keys(S.bk).find(z=>{const b=S.bk[z];return !b.src&&!b.solo&&b.i===x.i&&b.date===x.date&&b.name===nm&&b.amt===a});if(id)delete S.bk[id]});
 }
 function detail(x,ro){
  const s=x.snap,L=(a,b)=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${a}</span><b>${b}</b></div>`;
@@ -213,9 +213,10 @@ function hist(i0,ro){
  const ks=Object.keys(mm).sort().reverse();
  const L=Object.values(S.bk).filter(b=>b.i===i0).sort((a,b)=>(a.paid-b.paid)||(a.date<b.date?1:-1));
  const pend=sum(L.filter(b=>!b.paid),'amt');
+ const af=ro?'':(cur.addb?`<div class="bk" style="border-color:var(--ac);background:var(--card)"><input id="ab_n" placeholder="નામ (કોનું બાકી)"><input id="ab_a" type="number" inputmode="decimal" placeholder="રકમ"><input id="ab_d" type="date" value="${today()}"><input id="ab_m" type="tel" inputmode="tel" placeholder="📞 મોબાઇલ નંબર (વૈકલ્પિક)"><div class="ba" style="order:4;margin-top:8px"><button class="jm" data-abok="1">✅ ઉમેરો</button><button class="sm" data-abx="1">રદ કરો</button></div></div>`:`<button class="sm" data-abopen="1" style="font-size:15px;margin:4px 0 8px;color:var(--ac)">➕ બાકી પેમેન્ટ ઉમેરો</button>`);
  const html=`<button class="back" onclick="location.hash='${ro?'':'s'+i0}'">← પાછળ</button><h1>${esc(S.names[i0])} · ${ro?'👁 વ્યૂ':'હિસાબ'}</h1><h2>મહિના પ્રમાણે (મહિના પર ક્લિક કરો)</h2><div class="row" style="display:block;overflow-x:auto"><table><tr><th>મહિનો</th><th>કમિશન</th><th>ભૂલ</th><th>ઉપાડ</th><th>ચોખ્ખું</th>${ro?'':'<th>ફ્યુલ</th>'}</tr>`+
  (ks.length?ks.map(k=>{const r=mm[k];return `<tr><td><button class="sm" data-mo="${k}" style="color:var(--ac);font-size:15px;${k===m?'font-weight:700':''}">${k.split('-').reverse().join('-')} ${k===m?'▴':'▾'}</button></td><td>${R(sum(r,'cm'))}</td><td>${R(sum(r,'bh'))}</td><td>${R(sum(r,'up'))}</td><td>${R(sum(r,'nc'))}</td>${ro?'':`<td>${R(sum(r,'fu'))}</td>`}</tr>`+(k===m?`<tr><td colspan="${ro?5:6}" style="padding:0 0 10px">${dtab(r,i0,k,ro)}</td></tr>`:'')}).join(''):'<tr><td colspan="'+(ro?5:6)+'">કોઈ ડેટા નથી</td></tr>')+`</table></div>`+
- `<h2>બાકી પેમેન્ટ યાદી · કુલ બાકી ${R(pend)}</h2>`+(L.length?L.map(b=>`<div class="bk ${b.paid?'ok':'bad'}"><div class="bt"><b>${esc(b.name||'-')}</b><span>${R(b.amt)}</span></div><div class="bs">${fmt(b.date)}${b.paid&&b.pd?' · જમા '+fmt(b.pd):''}</div>`+
+ `<h2>બાકી પેમેન્ટ યાદી · કુલ બાકી ${R(pend)}</h2>`+af+(L.length?L.map(b=>`<div class="bk ${b.paid?'ok':'bad'}"><div class="bt"><b>${esc(b.name||'-')}</b><span>${R(b.amt)}</span></div><div class="bs">${fmt(b.date)}${b.paid&&b.pd?' · જમા '+fmt(b.pd):''}</div>`+
   (ro?(b.mob?`<div class="bs">📞 ${esc(b.mob)}</div>`:''):`<input type="tel" inputmode="tel" placeholder="📞 મોબાઇલ નંબર" data-mob="${b.id}" value="${esc(b.mob||'')}">`)+
   `<div class="ba"><a class="wa s" id="w${b.id}" target="_blank" rel="noopener" href="${esc(waBk(b))}">📲 WhatsApp</a>`+(ro?'':`<button class="jm" data-pay="${b.id}">${b.paid?'↩ પાછું બાકી':'✅ જમા પૈસા'}</button><button class="sm" data-bdel="${b.id}">✕</button>`)+`</div></div>`).join(''):'<div class="row">કોઈ બાકી પેમેન્ટ નથી</div>');
  app.innerHTML=html;app.onchange=null;
@@ -224,6 +225,9 @@ function hist(i0,ro){
   if(ds.mo){cur.month=cur.month===ds.mo?'':ds.mo;cur.open=null;hist(i0,ro);return}
   if(ds.open){cur.open=cur.open===ds.open?null:ds.open;hist(i0,ro);return}
   if(ro)return;
+  if(ds.abopen){cur.addb=1;hist(i0,ro);return}
+  if(ds.abx){cur.addb=0;hist(i0,ro);return}
+  if(ds.abok){const nm=q('ab_n').value.trim(),am=N(q('ab_a').value);if(!nm&&!am)return;const dt=q('ab_d').value||today();let mb=q('ab_m').value.trim();if(!mb){const pv=Object.values(S.bk).filter(z=>z.i===i0&&z.name.toLowerCase()===nm.toLowerCase()&&z.mob).pop();mb=pv?pv.mob:''}const id='b'+Date.now()+Math.random().toString(36).slice(2,6);S.bk[id]={id,i:i0,date:dt,name:nm,amt:am,mob:mb,paid:false,solo:1};cur.addb=0;save();hist(i0,ro);return}
   if(ds.edit){const x=S.h[ds.edit];if(!x||!x.snap)return;S.d[x.i+'|'+x.date+'|e']=JSON.parse(JSON.stringify(x.snap));cur.edit=ds.edit;cur.date=x.date;location.hash='s'+x.i;return}
   if(ds.pay){const b=S.bk[ds.pay];b.paid=!b.paid;b.pd=b.paid?today():'';save();hist(i0,ro);return}
   const k=ds.del||ds.bdel;if(!k)return;
