@@ -117,11 +117,11 @@ function waBk(b){
 function dayText(i,dt,ex){
  const r=Object.values(S.h).filter(x=>x.i===i&&x.date===dt);if(ex&&(ex.tot>0||ex.bh>0))r.push(ex);
  const g=k=>R(sum(r,k));
- return `*UMIYA ENTERPRISES*\n📅 ${fmt(dt)}\n👤 ${S.names[i]}\n💵 રોકડ: ${g('cash')}\n📱 ઓનલાઇન: ${g('on')}\n⏳ બાકી: ${g('bk')}\n⛽ ફ્યુલ: ${g('fu')}\n─────\n*કુલ: ${g('tot')}*\nકમિશન: ${g('cm')}\n❌ ભૂલ: ${g('bh')}\n💸 ઉપાડ: ${g('up')}\n✅ *ચોખ્ખું કમિશન: ${g('nc')}*`;
+ return `*UMIYA ENTERPRISES*\n📅 ${fmt(dt)}\n👤 ${S.names[i]}\n💵 રોકડ: ${g('cash')}\n📱 ઓનલાઇન: ${g('on')}\n⏳ બાકી: ${g('bk')}\n⛽ ફ્યુલ: ${g('fu')}\n─────\n*કુલ: ${g('tot')}*\nકમિશન: ${g('cm')}\n❌ ભૂલ: ${g('bh')}\n💸 ઉપાડ (પાછો બાદ): ${R(sum(r.map(x=>({u:x.un!==undefined?x.un:(x.up||0)})),'u'))}\n✅ *ચોખ્ખું કમિશન: ${g('nc')}*`;
 }
 function monthText(i,m,r){
- const by={};r.forEach(x=>{const o=by[x.date]||(by[x.date]={cm:0,bh:0,fu:0,up:0});o.cm+=x.cm;o.bh+=x.bh;o.up+=x.up||0;o.fu+=x.fu||0});
- return `*UMIYA ENTERPRISES*\n📆 હિસાબ: ${m.split('-').reverse().join('-')}\n👤 ${S.names[i]}\n\n`+Object.keys(by).sort().map(d=>`${fmt(d)}: કમિશન ${R(by[d].cm)} | ભૂલ ${R(by[d].bh)} | ઉપાડ ${R(by[d].up)}`).join('\n')+`\n─────\nકુલ કમિશન: ${R(sum(r,'cm'))}\n❌ કુલ ભૂલ: ${R(sum(r,'bh'))}\n💸 કુલ ઉપાડ: ${R(sum(r,'up'))}\n✅ *આપવાના: ${R(sum(r,'nc'))}*`;
+ const by={};r.forEach(x=>{const o=by[x.date]||(by[x.date]={cm:0,bh:0,fu:0,up:0});o.cm+=x.cm;o.bh+=x.bh;o.up+=x.un;o.fu+=x.fu||0});
+ return `*UMIYA ENTERPRISES*\n📆 હિસાબ: ${m.split('-').reverse().join('-')}\n👤 ${S.names[i]}\n\n`+Object.keys(by).sort().map(d=>`${fmt(d)}: કમિશન ${R(by[d].cm)} | ભૂલ ${R(by[d].bh)} | ઉપાડ ${R(by[d].up)}`).join('\n')+`\n─────\nકુલ કમિશન: ${R(sum(r,'cm'))}\n❌ કુલ ભૂલ: ${R(sum(r,'bh'))}\n💸 કુલ ઉપાડ: ${R(sum(r,'un'))}\n✅ *આપવાના: ${R(sum(r,'nc'))}*`;
 }
 function home(){
  app.oninput=app.onchange=app.onclick=null;unl={};unv={};own=false;cur.edit=null;cur.addb=0;
@@ -143,15 +143,16 @@ function page(i){
  `<button class="sm" id="addb">➕ બાકી ઉમેરો</button><h2>ફ્યુલ ભર્યું</h2><div class="row"><b>ફ્યુલ</b><input type="number" inputmode="decimal" id="fu" value="${d.fu}"></div>
  <h2>ભૂલ (કમિશનમાંથી કપાશે)</h2><div class="row"><b>ભૂલ</b><input type="number" inputmode="decimal" id="bh" value="${d.bh}"></div>
  <h2>ઉપાડ (ચોખ્ખા કમિશનમાંથી કપાશે)</h2><div class="row"><b>ઉપાડ</b><input type="number" inputmode="decimal" id="up" value="${d.up||''}"></div>
+ <h2>ઉપાડ પાછો આવ્યો (ચોખ્ખા કમિશનમાં પાછો ઉમેરાશે)</h2><div class="row"><b>પાછો</b><input type="number" inputmode="decimal" id="ub" value="${d.ub||''}"></div>
  <div class="tot"><div><span>રોકડ</span><span id="tc"></span></div><div><span>ઓનલાઇન</span><span id="to"></span></div><div><span>બાકી</span><span id="tb"></span></div><div><span>ફ્યુલ</span><span id="tf"></span></div>
- <div class="f"><span>કુલ</span><span id="tt"></span></div><div><span>કમિશન <button id="pm">−</button> <b id="pc"></b>% <button id="pp">+</button></span><span id="cm"></span></div><div><span>ભૂલ (કપાશે)</span><span id="tbh"></span></div><div><span>ઉપાડ (કપાશે)</span><span id="tup"></span></div><div class="f"><span>ચોખ્ખું કમિશન</span><span id="nc"></span></div></div>
+ <div class="f"><span>કુલ</span><span id="tt"></span></div><div><span>કમિશન <button id="pm">−</button> <b id="pc"></b>% <button id="pp">+</button></span><span id="cm"></span></div><div><span>ભૂલ (કપાશે)</span><span id="tbh"></span></div><div><span>ઉપાડ (કપાશે)</span><span id="tup"></span></div><div><span>ઉપાડ પાછો (+)</span><span id="tub"></span></div><div class="f"><span>ચોખ્ખું કમિશન</span><span id="nc"></span></div></div>
  <button class="save" id="sv">${cur.edit?'💾 ફેરફાર સેવ કરો':'💾 સેવ કરો ('+fmt(dt)+')'}</button><span id="ms">${!cur.edit&&hc(i,dt)?'✓ આ તારીખનું સેવ કરેલું છે':''}</span>`;
  function calc(){
   let cash=0;D.forEach((x,k)=>{const v=x[0]*N(d.c[k]);cash+=v;q('a'+k).textContent=R(v)});
-  const bk=d.b.reduce((s,x)=>s+N(x.a),0),on=d.o.reduce((s,v)=>s+N(v),0),tot=cash+on+bk+N(d.fu),pc=(d.p===undefined?2:d.p),cm=tot*pc/100,nc=cm-N(d.bh)-N(d.up);
+  const bk=d.b.reduce((s,x)=>s+N(x.a),0),on=d.o.reduce((s,v)=>s+N(v),0),tot=cash+on+bk+N(d.fu),pc=(d.p===undefined?2:d.p),cm=tot*pc/100,nc=cm-N(d.bh)-N(d.up)+N(d.ub);
   q('tc').textContent=R(cash);q('to').textContent=R(on);q('tb').textContent=R(bk);q('tf').textContent=R(N(d.fu));
-  q('tt').textContent=R(tot);q('cm').textContent=R(cm);q('tbh').textContent='− '+R(N(d.bh));q('tup').textContent='− '+R(N(d.up));q('pc').textContent=pc;q('nc').textContent=R(nc);
-  last={i,date:dt,cash,on,bk,fu:N(d.fu),tot,pc,cm,bh:N(d.bh),up:N(d.up),nc};
+  q('tt').textContent=R(tot);q('cm').textContent=R(cm);q('tbh').textContent='− '+R(N(d.bh));q('tup').textContent='− '+R(N(d.up));q('tub').textContent='+ '+R(N(d.ub));q('pc').textContent=pc;q('nc').textContent=R(nc);
+  last={i,date:dt,cash,on,bk,fu:N(d.fu),tot,pc,cm,bh:N(d.bh),up:N(d.up),ub:N(d.ub),un:N(d.up)-N(d.ub),nc};
   q('wa').href=WA(dayText(i,dt,last));
  }
  app.oninput=e=>{const t=e.target;
@@ -189,7 +190,7 @@ function delBkOf(k){
 }
 function detail(x,ro){
  const s=x.snap,L=(a,b)=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${a}</span><b>${b}</b></div>`;
- let h=L('💵 રોકડ',R(x.cash))+L('📱 ઓનલાઇન',R(x.on))+L('⏳ બાકી',R(x.bk))+(ro?'':L('⛽ ફ્યુલ',R(x.fu)))+L('કુલ',R(x.tot))+L('કમિશન '+x.pc+'%',R(x.cm))+L('❌ ભૂલ કપાઈ',R(x.bh))+L('💸 ઉપાડ કપાયો',R(x.up||0))+L('ચોખ્ખું કમિશન',R(x.nc));
+ let h=L('💵 રોકડ',R(x.cash))+L('📱 ઓનલાઇન',R(x.on))+L('⏳ બાકી',R(x.bk))+(ro?'':L('⛽ ફ્યુલ',R(x.fu)))+L('કુલ',R(x.tot))+L('કમિશન '+x.pc+'%',R(x.cm))+L('❌ ભૂલ કપાઈ',R(x.bh))+L('💸 ઉપાડ કપાયો',R(x.up||0))+(x.ub?L('↩ ઉપાડ પાછો',R(x.ub)):'')+L('ચોખ્ખું કમિશન',R(x.nc));
  if(s){
   const nt=D.map((z,k)=>N(s.c[k])?`${z[1]}: ${N(s.c[k])} = ${R(z[0]*N(s.c[k]))}`:'').filter(Boolean);
   const bk=s.b.filter(z=>z.n||N(z.a)).map(z=>`${esc(z.n||'-')}: ${R(N(z.a))}`);
@@ -203,19 +204,19 @@ function detail(x,ro){
 function dtab(r,i0,m,ro){
  const tm=x=>x.ts?' · '+new Date(x.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
  return `<table><tr><th>તારીખ</th><th>કમિશન</th><th>ભૂલ</th><th>ઉપાડ</th><th>ચોખ્ખું</th>${ro?'':'<th>ફ્યુલ</th>'}<th></th></tr>`+
- r.map(x=>`<tr><td><button class="sm" data-open="${x.k}" style="color:var(--ac);font-size:14px">${fmt(x.date)}${tm(x)} ▾</button></td><td>${R(x.cm)}</td><td>${R(x.bh)}</td><td>${R(x.up||0)}</td><td>${R(x.nc)}</td>${ro?'':`<td>${R(x.fu||0)}</td>`}<td>${ro?'':`${x.snap?`<button class="sm" data-edit="${x.k}" style="text-decoration:none">✏️</button> `:''}<button class="sm" data-del="${x.k}">✕</button>`}</td></tr>`+(cur.open===x.k?detail(x,ro):'')).join('')+
- `<tr class="t"><td>કુલ</td><td>${R(sum(r,'cm'))}</td><td>${R(sum(r,'bh'))}</td><td>${R(sum(r,'up'))}</td><td>${R(sum(r,'nc'))}</td>${ro?'':`<td>${R(sum(r,'fu'))}</td>`}<td></td></tr></table><div class="pay"><span>આ મહિને આપવાના</span><span>${R(sum(r,'nc'))}</span></div>${ro?'':`<div class="pay" style="color:var(--tx)"><span>⛽ આ મહિને કુલ ફ્યુલ</span><span>${R(sum(r,'fu'))}</span></div>`}<div style="padding:0 8px"><a class="wa s" target="_blank" rel="noopener" href="${esc(WA(monthText(i0,m,r)))}">📲 આ મહિનો WhatsApp</a></div>`;
+ r.map(x=>`<tr><td><button class="sm" data-open="${x.k}" style="color:var(--ac);font-size:14px">${fmt(x.date)}${tm(x)} ▾</button></td><td>${R(x.cm)}</td><td>${R(x.bh)}</td><td>${R(x.un)}</td><td>${R(x.nc)}</td>${ro?'':`<td>${R(x.fu||0)}</td>`}<td>${ro?'':`${x.snap?`<button class="sm" data-edit="${x.k}" style="text-decoration:none">✏️</button> `:''}<button class="sm" data-del="${x.k}">✕</button>`}</td></tr>`+(cur.open===x.k?detail(x,ro):'')).join('')+
+ `<tr class="t"><td>કુલ</td><td>${R(sum(r,'cm'))}</td><td>${R(sum(r,'bh'))}</td><td>${R(sum(r,'un'))}</td><td>${R(sum(r,'nc'))}</td>${ro?'':`<td>${R(sum(r,'fu'))}</td>`}<td></td></tr></table><div class="pay"><span>આ મહિને આપવાના</span><span>${R(sum(r,'nc'))}</span></div>${ro?'':`<div class="pay" style="color:var(--tx)"><span>⛽ આ મહિને કુલ ફ્યુલ</span><span>${R(sum(r,'fu'))}</span></div>`}<div style="padding:0 8px"><a class="wa s" target="_blank" rel="noopener" href="${esc(WA(monthText(i0,m,r)))}">📲 આ મહિનો WhatsApp</a></div>`;
 }
 function hist(i0,ro){
  cur.edit=null;const m=cur.month;
- const all=Object.entries(S.h).map(([k,v])=>({...v,k})).filter(x=>x.i===i0).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+ const all=Object.entries(S.h).map(([k,v])=>({...v,k,un:v.un!==undefined?v.un:(v.up||0)})).filter(x=>x.i===i0).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
  const mm={};all.forEach(x=>{const k=x.date.slice(0,7);(mm[k]||(mm[k]=[])).push(x)});
  const ks=Object.keys(mm).sort().reverse();
  const L=Object.values(S.bk).filter(b=>b.i===i0).sort((a,b)=>(a.paid-b.paid)||(a.date<b.date?1:-1));
  const pend=sum(L.filter(b=>!b.paid),'amt');
  const af=ro?'':(cur.addb?`<div class="bk" style="border-color:var(--ac);background:var(--card)"><input id="ab_n" placeholder="નામ (કોનું બાકી)"><input id="ab_a" type="number" inputmode="decimal" placeholder="રકમ"><input id="ab_d" type="date" value="${today()}"><input id="ab_m" type="tel" inputmode="tel" placeholder="📞 મોબાઇલ નંબર (વૈકલ્પિક)"><div class="ba" style="order:4;margin-top:8px"><button class="jm" data-abok="1">✅ ઉમેરો</button><button class="sm" data-abx="1">રદ કરો</button></div></div>`:`<button class="sm" data-abopen="1" style="font-size:15px;margin:4px 0 8px;color:var(--ac)">➕ બાકી પેમેન્ટ ઉમેરો</button>`);
  const html=`<button class="back" onclick="location.hash='${ro?'':'s'+i0}'">← પાછળ</button><h1>${esc(S.names[i0])} · ${ro?'👁 વ્યૂ':'હિસાબ'}</h1><h2>મહિના પ્રમાણે (મહિના પર ક્લિક કરો)</h2><div class="row" style="display:block;overflow-x:auto"><table><tr><th>મહિનો</th><th>કમિશન</th><th>ભૂલ</th><th>ઉપાડ</th><th>ચોખ્ખું</th>${ro?'':'<th>ફ્યુલ</th>'}</tr>`+
- (ks.length?ks.map(k=>{const r=mm[k];return `<tr><td><button class="sm" data-mo="${k}" style="color:var(--ac);font-size:15px;${k===m?'font-weight:700':''}">${k.split('-').reverse().join('-')} ${k===m?'▴':'▾'}</button></td><td>${R(sum(r,'cm'))}</td><td>${R(sum(r,'bh'))}</td><td>${R(sum(r,'up'))}</td><td>${R(sum(r,'nc'))}</td>${ro?'':`<td>${R(sum(r,'fu'))}</td>`}</tr>`+(k===m?`<tr><td colspan="${ro?5:6}" style="padding:0 0 10px">${dtab(r,i0,k,ro)}</td></tr>`:'')}).join(''):'<tr><td colspan="'+(ro?5:6)+'">કોઈ ડેટા નથી</td></tr>')+`</table></div>`+
+ (ks.length?ks.map(k=>{const r=mm[k];return `<tr><td><button class="sm" data-mo="${k}" style="color:var(--ac);font-size:15px;${k===m?'font-weight:700':''}">${k.split('-').reverse().join('-')} ${k===m?'▴':'▾'}</button></td><td>${R(sum(r,'cm'))}</td><td>${R(sum(r,'bh'))}</td><td>${R(sum(r,'un'))}</td><td>${R(sum(r,'nc'))}</td>${ro?'':`<td>${R(sum(r,'fu'))}</td>`}</tr>`+(k===m?`<tr><td colspan="${ro?5:6}" style="padding:0 0 10px">${dtab(r,i0,k,ro)}</td></tr>`:'')}).join(''):'<tr><td colspan="'+(ro?5:6)+'">કોઈ ડેટા નથી</td></tr>')+`</table></div>`+
  `<h2>બાકી પેમેન્ટ યાદી · કુલ બાકી ${R(pend)}</h2>`+af+(L.length?L.map(b=>`<div class="bk ${b.paid?'ok':'bad'}"><div class="bt"><b>${esc(b.name||'-')}</b><span>${R(b.amt)}</span></div><div class="bs">${fmt(b.date)}${b.paid&&b.pd?' · જમા '+fmt(b.pd):''}</div>`+
   (ro?(b.mob?`<div class="bs">📞 ${esc(b.mob)}</div>`:''):`<input type="tel" inputmode="tel" placeholder="📞 મોબાઇલ નંબર" data-mob="${b.id}" value="${esc(b.mob||'')}">`)+
   `<div class="ba"><a class="wa s" id="w${b.id}" target="_blank" rel="noopener" href="${esc(waBk(b))}">📲 WhatsApp</a>`+(ro?'':`<button class="jm" data-pay="${b.id}">${b.paid?'↩ પાછું બાકી':'✅ જમા પૈસા'}</button><button class="sm" data-bdel="${b.id}">✕</button>`)+`</div></div>`).join(''):'<div class="row">કોઈ બાકી પેમેન્ટ નથી</div>');
