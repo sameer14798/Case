@@ -68,7 +68,7 @@ function push(){
   const cg=cfgOf(S);if(cg!==LS.cfg){LS.cfg=cg;DB.doc('cfg/main').set(JSON.parse(cg)).catch(()=>{ST='⚠️ સેવ ન થયું'})}
  }catch(e){}
 }
-function refresh(){const h=location.hash.slice(1);if(!h||/^[hv]\d+$/.test(h))route()}
+function refresh(){const h=location.hash.slice(1);if(!h||h==='a'||/^[hv]\d+$/.test(h))route()}
 function applyCfgData(m){if(m.names&&m.names.length)S.names=m.names;S.pin=m.pin||{};S.vpin=m.vpin||{};S.owner=m.owner||undefined;S.gone=m.gone||{};if(m.bkm)S.bkm=1}
 async function connect(){
  let db=FBDB;
@@ -123,15 +123,15 @@ function monthText(i,m,r){
  const by={};r.forEach(x=>{const o=by[x.date]||(by[x.date]={cm:0,bh:0,fu:0,up:0});o.cm+=x.cm;o.bh+=x.bh;o.up+=x.un;o.fu+=x.fu||0});
  return `*UMIYA ENTERPRISES*\n📆 હિસાબ: ${m.split('-').reverse().join('-')}\n👤 ${S.names[i]}\n\n`+Object.keys(by).sort().map(d=>`${fmt(d)}: કમિશન ${R(by[d].cm)} | ભૂલ ${R(by[d].bh)} | ઉપાડ ${R(by[d].up)}`).join('\n')+`\n─────\nકુલ કમિશન: ${R(sum(r,'cm'))}\n❌ કુલ ભૂલ: ${R(sum(r,'bh'))}\n💸 કુલ ઉપાડ: ${R(sum(r,'un'))}\n✅ *આપવાના: ${R(sum(r,'nc'))}*`;
 }
-function home(){
- app.oninput=app.onchange=app.onclick=null;unl={};unv={};own=false;cur.edit=null;cur.addb=0;
- app.innerHTML='<div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>કેશ કાઉન્ટ</h1><div style="font-size:13px;color:var(--mu);margin-bottom:6px">'+ST+'</div>'+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='s${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='h${i}'">📊 હિસાબ</button><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<div id="addbox"><button class="big" id="addsm" style="color:var(--ac)">➕ સેલ્સમેન ઉમેરો</button></div><button class="big" onclick="location.hash=\'o\'" style="margin:14px 0 20px;padding:12px;font-size:15px;text-align:center;color:var(--mu)">🔑 માલિક / PIN રીસેટ</button>';
- q('addsm').onclick=()=>{q('addbox').innerHTML='<div class="row"><input id="nn" placeholder="નવા સેલ્સમેનનું નામ"><button class="sm" id="nok">ઉમેરો</button></div>';q('nn').focus();q('nok').onclick=()=>{const v=q('nn').value.trim();if(v){S.names.push(v);save();home()}}};
+function adminHome(){
+ app.oninput=app.onchange=app.onclick=null;unl={};unv={};cur.edit=null;cur.addb=0;
+ app.innerHTML='<button class="back" onclick="location.hash=\'\'">← પાછળ</button><div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>🔐 એડમિન</h1>'+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='s${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='h${i}'">📊 હિસાબ</button><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<div id="addbox"><button class="big" id="addsm" style="color:var(--ac)">➕ સેલ્સમેન ઉમેરો</button></div><button class="big" onclick="location.hash=\'o\'" style="margin:14px 0 20px;padding:12px;font-size:15px;text-align:center;color:var(--mu)">🔑 માલિક / PIN રીસેટ</button>';
+ q('addsm').onclick=()=>{q('addbox').innerHTML='<div class="row"><input id="nn" placeholder="નવા સેલ્સમેનનું નામ"><button class="sm" id="nok">ઉમેરો</button></div>';q('nn').focus();q('nok').onclick=()=>{const v=q('nn').value.trim();if(v){S.names.push(v);save();adminHome()}}};
 }
 function page(i){
  const dt=cur.date,ek=cur.edit?'|e':'',d=get(i,dt,cur.edit);let last={};if(!d.o)d.o=[d.on||''];
  app.onclick=null;
- app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button>${cur.edit?`<div style="background:#f59e0b;color:#000;padding:10px;border-radius:10px;margin:8px 0">✏️ એડિટ મોડ: ફેરફાર સેવ કરશો તો જૂની એન્ટ્રી બદલાઈ જશે. <button class="sm" id="cnl" style="color:#000">✖ રદ કરો</button></div>`:''}
+ app.innerHTML=`<button class="back" onclick="location.hash='a'">← પાછળ</button>${cur.edit?`<div style="background:#f59e0b;color:#000;padding:10px;border-radius:10px;margin:8px 0">✏️ એડિટ મોડ: ફેરફાર સેવ કરશો તો જૂની એન્ટ્રી બદલાઈ જશે. <button class="sm" id="cnl" style="color:#000">✖ રદ કરો</button></div>`:''}
  <div class="hd"><h1 id="nm">${esc(S.names[i])}</h1><input type="date" id="dt" value="${dt}" ${cur.edit?'disabled':''}></div>
  <div class="nr"><button class="big" id="hs" style="color:var(--ac);margin:10px 0;padding:14px;flex:1">📊 હિસાબ</button><a class="big wa" id="wa" target="_blank" rel="noopener" style="margin:10px 0;padding:14px;font-size:17px">📲 WhatsApp</a></div>
  <button class="sm" id="rn">નામ બદલો</button> · <button class="sm" id="cp">PIN બદલો</button>
@@ -254,6 +254,16 @@ function gate(kind,i,then){
  if(!st[i])return setPin(kind,i,()=>{un[i]=1;then()});
  const t=m=>askPin(S.names[i]+(kind==='v'?' (વ્યૂ)':'')+' નો PIN',p=>hs(p)===st[i]?(un[i]=1,then()):t('ખોટો PIN'),m);t();
 }
+function home(){
+ app.oninput=app.onchange=app.onclick=null;unl={};unv={};own=false;cur.edit=null;cur.addb=0;
+ app.innerHTML='<div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>કેશ કાઉન્ટ</h1><div style="font-size:13px;color:var(--mu);margin-bottom:6px">'+ST+'</div>'+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='v${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<button class="big" onclick="location.hash=\'a\'" style="margin:22px 0 20px;padding:14px;font-size:17px;text-align:center;color:var(--ac)">🔐 એડમિન લૉગિન</button>';
+}
+function adminGate(){
+ const go=()=>{own=true;adminHome()};
+ if(own)return go();
+ if(!S.owner)return setPin('o',0,go);
+ const t=m=>askPin('એડમિન PIN',p=>hs(p)===S.owner?go():t('ખોટો PIN'),m);t();
+}
 function ownerGate(){
  const go=()=>{own=true;ownerPanel()};
  if(own)return go();
@@ -263,14 +273,14 @@ function ownerGate(){
 function delSm(i){S.gone[i]=1;delete S.pin[i];delete S.vpin[i];Object.keys(S.h).forEach(k=>{if(S.h[k].i===i)delete S.h[k]});Object.keys(S.d).forEach(k=>{if(k.startsWith(i+'|'))delete S.d[k]});Object.keys(S.bk).forEach(k=>{if(S.bk[k].i===i)delete S.bk[k]});save()}
 function ownerPanel(){
  app.oninput=app.onchange=null;
- app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button><h1>PIN રીસેટ</h1><p style="color:var(--mu)">રીસેટ પછી ખોલશે ત્યારે નવો PIN સેટ કરવો પડશે.</p>`+S.names.map((n,i)=>S.gone[i]?'':`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b id="rnm${i}" style="width:auto">${esc(n)}</b><span><button class="sm" data-rn="${i}">✏️ નામ બદલો</button> <button class="sm" data-dl="${i}" style="color:#dc2626">🗑 ડિલીટ</button></span></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span>હિસાબ PIN: ${S.pin[i]?'છે':'નથી'}</span><button class="sm" data-r="h${i}">રીસેટ</button></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span>વ્યૂ PIN: ${S.vpin[i]?'છે':'નથી'}</span><button class="sm" data-r="v${i}">રીસેટ</button></div></div>`).join('')+`<div class="row"><b style="flex:1">માલિક PIN</b><button class="sm" id="op">બદલો</button></div>`;
+ app.innerHTML=`<button class="back" onclick="location.hash='a'">← પાછળ</button><h1>PIN રીસેટ</h1><p style="color:var(--mu)">રીસેટ પછી ખોલશે ત્યારે નવો PIN સેટ કરવો પડશે.</p>`+S.names.map((n,i)=>S.gone[i]?'':`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b id="rnm${i}" style="width:auto">${esc(n)}</b><span><button class="sm" data-rn="${i}">✏️ નામ બદલો</button> <button class="sm" data-dl="${i}" style="color:#dc2626">🗑 ડિલીટ</button></span></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span>હિસાબ PIN: ${S.pin[i]?'છે':'નથી'}</span><button class="sm" data-r="h${i}">રીસેટ</button></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span>વ્યૂ PIN: ${S.vpin[i]?'છે':'નથી'}</span><button class="sm" data-r="v${i}">રીસેટ</button></div></div>`).join('')+`<div class="row"><b style="flex:1">માલિક PIN</b><button class="sm" id="op">બદલો</button></div>`;
  app.onclick=e=>{const t=e.target,ds=t.dataset,k=ds.r;
   if(k!==undefined){if(ds.arm){if(k[0]==='v')delete S.vpin[k.slice(1)];else delete S.pin[k.slice(1)];save();ownerPanel()}else{ds.arm=1;t.textContent='પાક્કું?'}}
   else if(ds.rn!==undefined){const i=+ds.rn,h=q('rnm'+i),inp=document.createElement('input');inp.value=S.names[i];inp.style.cssText='font-size:16px;padding:6px;width:50%';h.replaceWith(inp);inp.focus();inp.onblur=()=>{S.names[i]=inp.value.trim()||S.names[i];save();ownerPanel()}}
   else if(ds.dl!==undefined){if(ds.arm){delSm(+ds.dl);ownerPanel()}else{ds.arm=1;t.textContent='પાક્કું? ડેટા પણ જશે'}}
   else if(t.id==='op')setPin('o',0,ownerPanel)};
 }
-function route(){const h=location.hash.slice(1),m=/^([shv])(\d+)$/.exec(h);if(m&&S.names[+m[2]]!==undefined&&!S.gone[+m[2]]){const i=+m[2],c=m[1];if(c==='v')gate('v',i,()=>hist(i,true));else gate('h',i,()=>c==='s'?page(i):hist(i,false))}else if(h==='o')ownerGate();else home();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1),m=/^([shv])(\d+)$/.exec(h);if(m&&S.names[+m[2]]!==undefined&&!S.gone[+m[2]]){const i=+m[2],c=m[1];if(c==='v')gate('v',i,()=>hist(i,true));else gate('h',i,()=>c==='s'?page(i):hist(i,false))}else if(h==='o')ownerGate();else if(h==='a')adminGate();else home();window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();connect();
 setInterval(()=>{const b=document.getElementById('sync');b.textContent=ST.startsWith('☁️')?'☁️ સિંક ચાલુ':ST.startsWith('⏳')?'⏳ સિંક…':ST.startsWith('📴')?'📴 ઓફલાઇન':'⚠️ સિંક સમસ્યા';b.style.background=ST.startsWith('☁️')?'#16a34a':'#dc2626'},1000);
 addEventListener('offline',()=>{ST='📴 ઇન્ટરનેટ બંધ છે'});
