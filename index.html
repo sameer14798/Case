@@ -192,7 +192,7 @@ function delBkOf(k){
 }
 function detail(x,ro){
  const s=x.snap,L=(a,b)=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${a}</span><b>${b}</b></div>`;
- let h=L('💵 રોકડ',R(x.cash))+L('📱 ઓનલાઇન',R(x.on))+L('⏳ બાકી',R(x.bk))+(ro?'':L('⛽ ફ્યુલ',R(x.fu)))+L('કુલ',R(x.tot))+L('કમિશન '+x.pc+'%',R(x.cm))+L('❌ ભૂલ કપાઈ',R(x.bh))+L('💸 ઉપાડ કપાયો',R(x.up||0))+(x.ub?L('↩ ઉપાડ પાછો',R(x.ub)):'')+L('ચોખ્ખું કમિશન',R(x.nc));
+ let h=L('💵 રોકડ',R(x.cash))+L('📱 ઓનલાઇન',R(x.on))+L('⏳ બાકી',R(x.bk))+L('⛽ ફ્યુલ',R(x.fu))+L('કુલ',R(x.tot))+L('કમિશન '+x.pc+'%',R(x.cm))+L('❌ ભૂલ કપાઈ',R(x.bh))+L('💸 ઉપાડ કપાયો',R(x.up||0))+(x.ub?L('↩ ઉપાડ પાછો',R(x.ub)):'')+L('ચોખ્ખું કમિશન',R(x.nc));
  if(s){
   const nt=D.map((z,k)=>N(s.c[k])?`${z[1]}: ${N(s.c[k])} = ${R(z[0]*N(s.c[k]))}`:'').filter(Boolean);
   const bk=s.b.filter(z=>z.n||N(z.a)).map(z=>`${esc(z.n||'-')}: ${R(N(z.a))}`);
