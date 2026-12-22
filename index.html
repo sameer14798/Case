@@ -54,11 +54,12 @@ const D=[[500,'₹ 500 નોટ'],[200,'₹ 200 નોટ'],[100,'₹ 100 ન�
 const CL=['#0f766e','#1d4ed8','#b45309','#7e22ce','#be123c','#0e7490','#4d7c0f','#a21caf'];
 let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સેલ્સમેન 3','સેલ્સમેન 4'],d:{},h:{}};
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
-S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.gone=S.gone||{};
-const VER='v9-22dec-bank';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const DEF_ROUTES=['CTM','ESTATE','METRO','UNITED SCHOOL','MADHAV HOMES','SURYAM','RTO','VASTRAL RING ROAD','NEW MANINAGAR','RABARI COLONY 02','AAGMAN','ARBUDANAGAR','ODHAV GIDC','ODHAV ROAD','RADHE CHEMBER','TANMAN','VIDHYANAGAR','ADINATHNAGAR','RABARI COLONY 01','RAJENDRA PARK','RING ROAD','SILVER CITY','SUMINPARK','SURELIYA 1','SURELIYA 2'];
+S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.gone=S.gone||{};if(!S.routes||!S.routes.length)S.routes=DEF_ROUTES.slice();
+const VER='v10-22dec-route';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
 const LS={h:{},bk:{},cp:{},bn:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
-const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0});
+const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0,routes:o.routes||[]});
 const lsave=()=>{try{localStorage.setItem('cc2',JSON.stringify(S))}catch(e){}};
 const save=()=>{if(!synced)dirty=true;lsave();push()};
 function push(){
@@ -71,7 +72,7 @@ function push(){
  }catch(e){}
 }
 function refresh(){const h=location.hash.slice(1);if(!h||h==='a'||h==='bh'||/^[hv]\d+$/.test(h))route()}
-function applyCfgData(m){if(m.names&&m.names.length)S.names=m.names;S.pin=m.pin||{};S.vpin=m.vpin||{};S.owner=m.owner||undefined;S.gone=m.gone||{};if(m.bkm)S.bkm=1}
+function applyCfgData(m){if(m.names&&m.names.length)S.names=m.names;S.pin=m.pin||{};S.vpin=m.vpin||{};S.owner=m.owner||undefined;S.gone=m.gone||{};if(m.bkm)S.bkm=1;if(m.routes&&m.routes.length)S.routes=m.routes}
 async function connect(){
  let db=FBDB;
  if(!db){ST='📴 ફક્ત આ મોબાઇલમાં સેવ થાય છે';refresh();return}
@@ -82,7 +83,7 @@ async function connect(){
  const first=()=>{
   ready=true;DB=db;const flag=(()=>{try{return localStorage.getItem('cc_sync')}catch(e){return null}})();
   ['h','bk','cp','bn'].forEach(c=>{const m=RM[c];LS[c]={};Object.keys(m).forEach(k=>{LS[c][k]=JSON.stringify(m[k])});if(flag&&!dirty)S[c]={};Object.keys(m).forEach(k=>{if(!dirty||!(k in S[c]))S[c][k]=JSON.parse(LS[c][k])})});
-  if(RM.cfg){applyCfgData(RM.cfg);LS.cfg=cfgOf(S)}else LS.cfg='';
+  if(RM.cfg){applyCfgData(RM.cfg);LS.cfg=cfgOf(RM.cfg)}else LS.cfg='';
   try{localStorage.setItem('cc_sync','1')}catch(e){}
   synced=true;ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';lsave();push();refresh();
  };
@@ -159,7 +160,7 @@ function dash(){
  if(dd==='bk'){
   h+='<div class="dc" style="margin-top:8px"><b style="font-size:16px;color:#dc2626">બાકી એન્ટ્રી (સેલ્સમેન પ્રમાણે)</b>';
   act.forEach(i=>{const L=P.filter(b=>b.i===i).sort((a,b)=>a.date<b.date?-1:1);if(!L.length)return;
-   h+=`<div style="margin-top:10px;font-weight:700">${esc(S.names[i])} — ${R(L.reduce((x,b)=>x+rem(b),0))} (${L.length})</div>`+L.map(b=>`<div style="padding:5px 0;border-bottom:1px solid var(--bd)"><div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="flex:1;color:var(--mu)">${esc(b.name||'-')} · ${fmt(b.date)}${ageTag(b)}</span><span style="color:#dc2626;font-weight:600">${R(rem(b))}${b.pays&&b.pays.length?` <small style="color:var(--mu);font-weight:400">/ ${R(b.amt)}</small>`:''}</span><button data-pay="${b.id}" style="padding:6px 10px;font-size:13px;font-weight:700;border:0;border-radius:8px;background:#16a34a;color:#fff;cursor:pointer;white-space:nowrap">✅ જમા</button></div>${(b.pays||[]).map(p=>`<div style="font-size:12px;color:var(--mu)">↳ ${fmt(p.d)} · ${R(p.a)} જમા</div>`).join('')}${cur.payId===b.id?payForm(b).replace('order:2;',''):''}</div>`).join('')});
+   h+=`<div style="margin-top:10px;font-weight:700">${esc(S.names[i])} — ${R(L.reduce((x,b)=>x+rem(b),0))} (${L.length})</div>`+L.map(b=>`<div style="padding:5px 0;border-bottom:1px solid var(--bd)"><div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="flex:1;color:var(--mu)">${esc(b.name||'-')}${b.route?' · 📍'+esc(b.route):''} · ${fmt(b.date)}${ageTag(b)}</span><span style="color:#dc2626;font-weight:600">${R(rem(b))}${b.pays&&b.pays.length?` <small style="color:var(--mu);font-weight:400">/ ${R(b.amt)}</small>`:''}</span><button data-pay="${b.id}" style="padding:6px 10px;font-size:13px;font-weight:700;border:0;border-radius:8px;background:#16a34a;color:#fff;cursor:pointer;white-space:nowrap">✅ જમા</button></div>${(b.pays||[]).map(p=>`<div style="font-size:12px;color:var(--mu)">↳ ${fmt(p.d)} · ${R(p.a)} જમા</div>`).join('')}${cur.payId===b.id?payForm(b).replace('order:2;',''):''}</div>`).join('')});
   if(!P.length)h+='<div style="margin-top:8px;color:var(--mu)">કોઈ બાકી નથી 🎉</div>';
   h+='</div>';
  }
@@ -208,12 +209,24 @@ async function exportXl(i0,btn){
   btn.textContent='✅ Excel ડાઉનલોડ થઈ ગયું';setTimeout(()=>btn.textContent=old,3000);
  }catch(e){btn.textContent='⚠️ ડાઉનલોડ ન થયું (ઇન્ટરનેટ તપાસો)';setTimeout(()=>btn.textContent=old,3000)}
 }
+const routeOpts=sel=>'<option value="">📍 Route પસંદ કરો</option>'+S.routes.map(r=>`<option value="${esc(r)}"${r===sel?' selected':''}>${esc(r)}</option>`).join('')+'<option value="__add">➕ નવો રૂટ ઉમેરો</option>';
+function newRoute(){const nm=(prompt('નવા રૂટનું નામ લખો')||'').trim().toUpperCase();if(!nm)return '';if(!S.routes.includes(nm)){S.routes.push(nm);save()}return nm}
+const selSt='padding:8px;font-size:15px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)';
+const GU=['શૂન્ય','એક','બે','ત્રણ','ચાર','પાંચ','છ','સાત','આઠ','નવ','દસ','અગિયાર','બાર','તેર','ચૌદ','પંદર','સોળ','સત્તર','અઢાર','ઓગણીસ','વીસ','એકવીસ','બાવીસ','તેવીસ','ચોવીસ','પચ્ચીસ','છવ્વીસ','સત્તાવીસ','અઠ્ઠાવીસ','ઓગણત્રીસ','ત્રીસ','એકત્રીસ','બત્રીસ','તેત્રીસ','ચોત્રીસ','પાંત્રીસ','છત્રીસ','સાડત્રીસ','આડત્રીસ','ઓગણચાલીસ','ચાલીસ','એકતાલીસ','બેતાલીસ','ત્રેતાલીસ','ચુંમાલીસ','પિસ્તાલીસ','છેતાલીસ','સુડતાલીસ','અડતાલીસ','ઓગણપચાસ','પચાસ','એકાવન','બાવન','ત્રેપન','ચોપન','પંચાવન','છપ્પન','સત્તાવન','અઠ્ઠાવન','ઓગણસાઠ','સાઠ','એકસઠ','બાસઠ','ત્રેસઠ','ચોસઠ','પાંસઠ','છાસઠ','સડસઠ','અડસઠ','ઓગણોસિત્તેર','સિત્તેર','એકોતેર','બોતેર','તોતેર','ચુમોતેર','પંચોતેર','છોતેર','સિત્યોતેર','ઇઠ્યોતેર','ઓગણએંસી','એંસી','એક્યાસી','બ્યાસી','ત્ર્યાસી','ચોર્યાસી','પંચ્યાસી','છ્યાસી','સત્યાસી','અઠ્યાસી','નેવ્યાસી','નેવું','એકાણું','બાણું','ત્રાણું','ચોરાણું','પંચાણું','છન્નું','સત્તાણું','અઠ્ઠાણું','નવ્વાણું'];
+const GUH=['','એકસો','બસો','ત્રણસો','ચારસો','પાંચસો','છસો','સાતસો','આઠસો','નવસો'];
+const guB=n=>{const h=Math.floor(n/100),r=n%100;return (h?(r?GUH[h]:(h===1?'સો':GUH[h])):'')+(h&&r?' ':'')+(r?GU[r]:'')};
+function guWords(n){if(!n)return GU[0];const cr=Math.floor(n/1e7);n%=1e7;const lk=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;const p=[];if(cr)p.push(guB(cr)+' કરોડ');if(lk)p.push(GU[lk]+' લાખ');if(th)p.push(GU[th]+' હજાર');if(n)p.push(guB(n));return p.join(' ')}
+const EN1=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],EN10=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+const en2=n=>n<20?EN1[n]:EN10[Math.floor(n/10)]+(n%10?' '+EN1[n%10]:'');
+const en3=n=>(n>=100?EN1[Math.floor(n/100)]+' Hundred'+(n%100?' ':''):'')+(n%100?en2(n%100):'');
+function enWords(n){if(!n)return 'Zero';const cr=Math.floor(n/1e7);n%=1e7;const lk=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;const p=[];if(cr)p.push(en3(cr)+' Crore');if(lk)p.push(en2(lk)+' Lakh');if(th)p.push(en2(th)+' Thousand');if(n)p.push(en3(n));return p.join(' ')}
+const amtGu=n=>'અંકે રૂપિયા '+guWords(Math.round(n))+' પૂરા',amtEn=n=>'Rupees '+enWords(Math.round(n))+' Only';
 const BD=[500,200,100,50,20,10];
 function bankPage(){
  app.oninput=app.onchange=app.onclick=null;
  const dr=cur.bnDraft||(cur.bnDraft={c:Array(6).fill(''),date:today()}),ed=cur.bnEdit;
- app.innerHTML=`<button class="back" id="bback">← પાછળ</button><h1>🏦 BANK</h1>${ed?`<div style="background:#f59e0b;color:#000;padding:10px;border-radius:10px;margin:8px 0">✏️ એડિટ મોડ: સેવ કરશો તો જૂની એન્ટ્રી બદલાઈ જશે.</div>`:''}<div class="hd"><b>કેશ કાઉન્ટ</b><input type="date" id="bdt" value="${dr.date}"></div><h2>નોટ (ફક્ત નંગ લખો)</h2>`+BD.map((x,k)=>`<div class="row"><b>₹ ${x} નોટ</b><input class="n" type="number" inputmode="numeric" min="0" data-bc="${k}" value="${dr.c[k]}"><span class="amt" id="ba${k}"></span></div>`).join('')+`<div class="tot"><div class="f"><span>કુલ</span><span id="btot"></span></div></div><button class="save" id="bsv">${ed?'💾 ફેરફાર સેવ કરો':'💾 સેવ કરો'}</button><span id="ms"></span>`;
- const calc=()=>{let t=0;BD.forEach((x,k)=>{const v=x*N(dr.c[k]);t+=v;q('ba'+k).textContent=R(v)});q('btot').textContent=R(t);return t};
+ app.innerHTML=`<button class="back" id="bback">← પાછળ</button><h1>🏦 BANK</h1>${ed?`<div style="background:#f59e0b;color:#000;padding:10px;border-radius:10px;margin:8px 0">✏️ એડિટ મોડ: સેવ કરશો તો જૂની એન્ટ્રી બદલાઈ જશે.</div>`:''}<div class="hd"><b>કેશ કાઉન્ટ</b><input type="date" id="bdt" value="${dr.date}"></div><h2>નોટ (ફક્ત નંગ લખો)</h2>`+BD.map((x,k)=>`<div class="row"><b>₹ ${x} નોટ</b><input class="n" type="number" inputmode="numeric" min="0" data-bc="${k}" value="${dr.c[k]}"><span class="amt" id="ba${k}"></span></div>`).join('')+`<div class="tot"><div class="f"><span>કુલ</span><span id="btot"></span></div></div><div class="dc" style="margin-top:10px"><small>ગુજરાતીમાં (બેંક સ્લિપ માટે)</small><div id="bwg" style="font-size:17px;font-weight:600;min-height:22px"></div><small style="margin-top:8px">In English</small><div id="bwe" style="font-size:17px;font-weight:600;min-height:22px"></div></div><button class="save" id="bsv">${ed?'💾 ફેરફાર સેવ કરો':'💾 સેવ કરો'}</button><span id="ms"></span>`;
+ const calc=()=>{let t=0;BD.forEach((x,k)=>{const v=x*N(dr.c[k]);t+=v;q('ba'+k).textContent=R(v)});q('btot').textContent=R(t);q('bwg').textContent=t?amtGu(t):'';q('bwe').textContent=t?amtEn(t):'';return t};
  app.oninput=e=>{const t=e.target;if(t.dataset.bc!==undefined){dr.c[t.dataset.bc]=t.value;q('ms').textContent='';calc()}};
  app.onchange=e=>{if(e.target.id==='bdt'&&e.target.value)dr.date=e.target.value};
  q('bback').onclick=()=>{cur.bnEdit='';cur.bnDraft=null;location.hash=ed?'bh':'a'};
@@ -225,10 +238,16 @@ function bankPage(){
 function bankHist(){
  cur.bnEdit='';
  const L=Object.values(S.bn).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
+ const mm={};L.forEach(x=>{const k=x.date.slice(0,7);(mm[k]||(mm[k]=[])).push(x)});
+ const ks=Object.keys(mm).sort().reverse();
+ if(cur.bnMonth===undefined)cur.bnMonth=today().slice(0,7);
  const tm=x=>x.ts?' · '+new Date(x.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
- app.innerHTML=`<button class="back" onclick="location.hash='a'">← પાછળ</button><h1>🕘 BANK History</h1>`+(L.length?`<div class="row" style="display:block;overflow-x:auto"><table><tr><th>તારીખ</th><th>રકમ</th><th></th></tr>`+L.map(x=>`<tr><td>${fmt(x.date)}${tm(x)}</td><td><button class="sm" data-bo="${x.id}" style="color:var(--ac);font-size:15px;font-weight:700">${R(x.tot)} ▾</button></td><td><button class="sm" data-be="${x.id}" style="text-decoration:none">✏️</button> <button class="sm" data-bd="${x.id}">✕</button></td></tr>`+(cur.bnOpen===x.id?`<tr><td colspan="3" style="text-align:left;background:var(--bg);font-size:15px">`+BD.map((d,k)=>x.c[k]?`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>₹ ${d} નોટ: ${x.c[k]}</span><b>${R(d*x.c[k])}</b></div>`:'').join('')+`<div style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--bd);margin-top:4px"><b>કુલ</b><b>${R(x.tot)}</b></div></td></tr>`:'')).join('')+`<tr class="t"><td>કુલ</td><td>${R(sum(L,'tot'))}</td><td></td></tr></table></div>`:'<div class="row">કોઈ એન્ટ્રી નથી</div>');
+ const lb=k=>k.split('-').reverse().join('-');
+ const rowsHtml=r=>`<table><tr><th>તારીખ</th><th>રકમ</th><th></th></tr>`+r.map(x=>`<tr><td>${fmt(x.date)}${tm(x)}<div style="font-size:11px;color:var(--mu);font-weight:400">${amtGu(x.tot)}</div></td><td><button class="sm" data-bo="${x.id}" style="color:var(--ac);font-size:15px;font-weight:700">${R(x.tot)} ▾</button></td><td><button class="sm" data-be="${x.id}" style="text-decoration:none">✏️</button> <button class="sm" data-bd="${x.id}">✕</button></td></tr>`+(cur.bnOpen===x.id?`<tr><td colspan="3" style="text-align:left;background:var(--bg);font-size:15px">`+BD.map((d,k)=>x.c[k]?`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>₹ ${d} નોટ: ${x.c[k]}</span><b>${R(d*x.c[k])}</b></div>`:'').join('')+`<div style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--bd);margin-top:4px"><b>કુલ</b><b>${R(x.tot)}</b></div><div style="margin-top:6px;color:var(--mu)">${amtGu(x.tot)}<br>${amtEn(x.tot)}</div></td></tr>`:'')).join('')+`<tr class="t"><td>કુલ</td><td>${R(sum(r,'tot'))}</td><td></td></tr></table>`;
+ app.innerHTML=`<button class="back" onclick="location.hash='a'">← પાછળ</button><h1>🕘 BANK History</h1>`+(ks.length?`<div class="row" style="display:block;overflow-x:auto"><table><tr><th>મહિનો</th><th>એન્ટ્રી</th><th>કુલ</th></tr>`+ks.map(k=>`<tr><td><button class="sm" data-bm="${k}" style="color:var(--ac);font-size:15px;${k===cur.bnMonth?'font-weight:700':''}">${lb(k)} ${k===cur.bnMonth?'▴':'▾'}</button></td><td>${mm[k].length}</td><td>${R(sum(mm[k],'tot'))}</td></tr>`+(k===cur.bnMonth?`<tr><td colspan="3" style="padding:0 0 10px">${rowsHtml(mm[k])}</td></tr>`:'')).join('')+`</table></div>`:'<div class="row">કોઈ એન્ટ્રી નથી</div>');
  app.oninput=app.onchange=null;
  app.onclick=e=>{const t=e.target,ds=t.dataset||{};
+  if(ds.bm){cur.bnMonth=cur.bnMonth===ds.bm?'':ds.bm;bankHist();return}
   if(ds.bo){cur.bnOpen=cur.bnOpen===ds.bo?'':ds.bo;bankHist();return}
   if(ds.be){const x=S.bn[ds.be];if(!x)return;cur.bnEdit=x.id;cur.bnDraft={c:x.c.map(v=>v?String(v):''),date:x.date};location.hash='b';return}
   if(ds.bd){if(t.dataset.arm){delete S.bn[ds.bd];save();bankHist()}else{t.dataset.arm=1;t.textContent='પાક્કું?'}}};
@@ -253,7 +272,7 @@ function page(i){
  D.map((x,k)=>`<div class="row"><b>${x[1]}</b><input class="n" type="number" inputmode="numeric" min="0" data-c="${k}" value="${d.c[k]}"><span class="amt" id="a${k}"></span></div>`).join('')+
  `<h2>ઓનલાઇન પેમેન્ટ</h2><div class="row"><b>ઓનલાઇન</b><input type="number" inputmode="decimal" data-o="0" value="${d.o[0]}"></div>`+d.o.slice(1).map((v,k)=>`<div class="row"><b>ઓનલાઇન ${k+2}</b><input type="number" inputmode="decimal" data-o="${k+1}" value="${v}"><button class="sm" data-ro="${k+1}">✕</button></div>`).join('')+`<button class="sm" id="addo">➕ ઓનલાઇન ઉમેરો</button>
  <h2>બાકી પેમેન્ટ (કોનું કેટલું)</h2>`+
- d.b.map((x,k)=>`<div class="row"><input placeholder="નામ" data-bn="${k}" value="${esc(x.n)}"><input class="n" type="number" inputmode="decimal" placeholder="રકમ" data-ba="${k}" value="${x.a}">${k>=5?`<button class="sm" data-rb="${k}">✕</button>`:''}</div>`).join('')+
+ d.b.map((x,k)=>`<div class="row" style="flex-wrap:wrap"><input placeholder="નામ" data-bn="${k}" value="${esc(x.n)}"><input class="n" type="number" inputmode="decimal" placeholder="રકમ" data-ba="${k}" value="${x.a}">${k>=5?`<button class="sm" data-rb="${k}">✕</button>`:''}<select data-br="${k}" style="flex:1 1 100%;${selSt}">${routeOpts(x.r||'')}</select></div>`).join('')+
  `<button class="sm" id="addb">➕ બાકી ઉમેરો</button><h2>ફ્યુલ ભર્યું</h2><div class="row"><b>ફ્યુલ</b><input type="number" inputmode="decimal" id="fu" value="${d.fu}"></div>
  <h2>ભૂલ (કમિશનમાંથી કપાશે)</h2><div class="row"><b>ભૂલ</b><input type="number" inputmode="decimal" id="bh" value="${d.bh}"></div>
  <h2>ઉપાડ (ચોખ્ખા કમિશનમાંથી કપાશે)</h2><div class="row"><b>ઉપાડ</b><input type="number" inputmode="decimal" id="up" value="${d.up||''}"></div>
@@ -277,7 +296,7 @@ function page(i){
   else if(t.id&&t.id!=='dt')d[t.id]=t.value;
   else return;
   lsave();q('ms').textContent='';calc()};
- app.onchange=e=>{if(e.target.id==='dt'&&e.target.value){cur.date=e.target.value;page(i)}};
+ app.onchange=e=>{if(e.target.dataset.br!==undefined){const k=+e.target.dataset.br;let v=e.target.value;if(v==='__add')v=newRoute();d.b[k].r=v;lsave();page(i);return}if(e.target.id==='dt'&&e.target.value){cur.date=e.target.value;page(i)}};
  q('rn').onclick=()=>{const h=q('nm');const inp=document.createElement('input');inp.value=S.names[i];inp.style.cssText='font-size:18px;padding:6px;width:55%';h.replaceWith(inp);inp.focus();inp.onblur=()=>{S.names[i]=inp.value.trim()||S.names[i];save();page(i)}};
  const st=v=>{d.p=Math.round(((d.p===undefined?2:d.p)+v)*10)/10;lsave();q('ms').textContent='';calc()};
  q('pm').onclick=()=>st(-0.1);q('pp').onclick=()=>st(0.1);
@@ -292,7 +311,7 @@ function page(i){
   const E=cur.edit,k=E||(i+'|'+dt+'|'+Date.now());last.k=k;last.ts=E?((S.h[E]&&S.h[E].ts)||Date.now()):Date.now();S.h[k]=last;
   const keep=new Set();
   d.b.forEach((x,n)=>{const nm=x.n.trim();if(!(nm||N(x.a)))return;let b=E&&(Object.values(S.bk).find(z=>z.src===k&&z.idx===n)||S.bk['m'+k+n]);
-   if(b){b.name=nm;b.amt=N(x.a);b.src=k;b.idx=n}else{const id='b'+Date.now()+Math.random().toString(36).slice(2,6);const pv=Object.values(S.bk).filter(z=>z.i===i&&z.name.toLowerCase()===nm.toLowerCase()&&z.mob).pop();b=S.bk[id]={id,i,date:dt,name:nm,amt:N(x.a),mob:pv?pv.mob:'',paid:false,src:k,idx:n}}keep.add(b.id)});
+   if(b){b.name=nm;b.amt=N(x.a);b.src=k;b.idx=n;b.route=x.r||b.route||''}else{const id='b'+Date.now()+Math.random().toString(36).slice(2,6);const pv=Object.values(S.bk).filter(z=>z.i===i&&z.name.toLowerCase()===nm.toLowerCase()&&z.mob).pop(),pr=Object.values(S.bk).filter(z=>z.i===i&&z.name.toLowerCase()===nm.toLowerCase()&&z.route).pop();b=S.bk[id]={id,i,date:dt,name:nm,amt:N(x.a),mob:pv?pv.mob:'',route:x.r||(pr?pr.route:''),paid:false,src:k,idx:n}}keep.add(b.id)});
   if(E){Object.values(S.bk).filter(b=>(b.src===k||b.id.startsWith('m'+k))&&!keep.has(b.id)).forEach(b=>delete S.bk[b.id]);delete S.d[i+'|'+dt+'|e'];cur.edit=null;save();location.hash='h'+i;return}
   {const p=d.p;delete S.d[i+'|'+dt];const nd=get(i,dt);if(p!==undefined)nd.p=p}
   save();page(i);q('ms').textContent='✓ સેવ થયું — '+fmt(dt)};
@@ -329,13 +348,17 @@ function hist(i0,ro){
  const ks=Object.keys(mm).sort().reverse();
  const L=Object.values(S.bk).filter(b=>b.i===i0).sort((a,b)=>(a.paid-b.paid)||(a.date<b.date?-1:1));
  const pend=L.filter(b=>!b.paid).reduce((x,b)=>x+rem(b),0);
- const af=ro?'':(cur.addb?`<div class="bk" style="border-color:var(--ac);background:var(--card)"><input id="ab_n" placeholder="નામ (કોનું બાકી)"><input id="ab_a" type="number" inputmode="decimal" placeholder="રકમ"><input id="ab_d" type="date" value="${today()}"><input id="ab_m" type="tel" inputmode="tel" placeholder="📞 મોબાઇલ નંબર (વૈકલ્પિક)"><div class="ba" style="order:4;margin-top:8px"><button class="jm" data-abok="1">✅ ઉમેરો</button><button class="sm" data-abx="1">રદ કરો</button></div></div>`:`<button class="sm" data-abopen="1" style="font-size:15px;margin:4px 0 8px;color:var(--ac)">➕ બાકી પેમેન્ટ ઉમેરો</button>`);
+ const af=ro?'':(cur.addb?`<div class="bk" style="border-color:var(--ac);background:var(--card)"><input id="ab_n" placeholder="નામ (કોનું બાકી)" value="${esc((cur.abd||{}).n||'')}"><input id="ab_a" type="number" inputmode="decimal" placeholder="રકમ" value="${esc((cur.abd||{}).a||'')}"><input id="ab_d" type="date" value="${(cur.abd&&cur.abd.d)||today()}"><input id="ab_m" type="tel" inputmode="tel" placeholder="📞 મોબાઇલ નંબર (વૈકલ્પિક)" value="${esc((cur.abd||{}).m||'')}"><select id="ab_r" style="order:3;margin-top:8px;${selSt}">${routeOpts((cur.abd&&cur.abd.r)||'')}</select><div class="ba" style="order:4;margin-top:8px"><button class="jm" data-abok="1">✅ ઉમેરો</button><button class="sm" data-abx="1">રદ કરો</button></div></div>`:`<button class="sm" data-abopen="1" style="font-size:15px;margin:4px 0 8px;color:var(--ac)">➕ બાકી પેમેન્ટ ઉમેરો</button>`);
  const html=`<button class="back" onclick="location.hash='${ro?'':'s'+i0}'">← પાછળ</button><h1>${esc(S.names[i0])} · ${ro?'👁 વ્યૂ':'હિસાબ'}</h1><button class="sm" data-xl="1" style="font-size:15px;color:var(--ac);margin-bottom:4px">📥 Excel ડાઉનલોડ (મહિના પ્રમાણે)</button><h2>મહિના પ્રમાણે (મહિના પર ક્લિક કરો)</h2><div class="row" style="display:block;overflow-x:auto"><table><tr><th>મહિનો</th><th>કમિશન</th><th>ભૂલ</th><th>ઉપાડ</th><th>ચોખ્ખું</th>${ro?'':'<th>ફ્યુલ</th>'}</tr>`+
  (ks.length?ks.map(k=>{const r=mm[k];return `<tr><td><button class="sm" data-mo="${k}" style="color:var(--ac);font-size:15px;${k===m?'font-weight:700':''}">${k.split('-').reverse().join('-')} ${k===m?'▴':'▾'}</button></td><td>${R(sum(r,'cm'))}</td><td>${R(sum(r,'bh'))}</td><td>${R(sum(r,'un'))}</td><td>${R(sum(r,'nc'))}</td>${ro?'':`<td>${R(sum(r,'fu'))}</td>`}</tr>`+(k===m?`<tr><td colspan="${ro?5:6}" style="padding:0 0 10px">${dtab(r,i0,k,ro)}</td></tr>`:'')}).join(''):'<tr><td colspan="'+(ro?5:6)+'">કોઈ ડેટા નથી</td></tr>')+`</table></div>`+
- `<h2>બાકી પેમેન્ટ યાદી · કુલ બાકી ${R(pend)}</h2>`+af+(L.length?L.map(b=>`<div class="bk ${b.paid?'ok':'bad'}"><div class="bt"><b>${esc(b.name||'-')}</b><span>${b.paid?R(b.amt):R(rem(b))}${(!b.paid&&b.pays&&b.pays.length)?` <small style="color:var(--mu);font-size:12px">/ ${R(b.amt)}</small>`:''}</span></div><div class="bs">${fmt(b.date)}${b.paid?'':ageTag(b)}</div>${payHist(b)}`+
-  (ro?(b.mob?`<div class="bs">📞 ${esc(b.mob)}</div>`:''):`<input type="tel" inputmode="tel" placeholder="📞 મોબાઇલ નંબર" data-mob="${b.id}" value="${esc(b.mob||'')}">`)+
+ `<h2>બાકી પેમેન્ટ યાદી · કુલ બાકી ${R(pend)}</h2>`+af+(L.length?L.map(b=>`<div class="bk ${b.paid?'ok':'bad'}"><div class="bt"><b>${esc(b.name||'-')}</b><span>${b.paid?R(b.amt):R(rem(b))}${(!b.paid&&b.pays&&b.pays.length)?` <small style="color:var(--mu);font-size:12px">/ ${R(b.amt)}</small>`:''}</span></div>${b.route?`<div class="bs" style="margin:0;color:var(--ac);font-weight:700">📍 ${esc(b.route)}</div>`:''}<div class="bs">${fmt(b.date)}${b.paid?'':ageTag(b)}</div>${payHist(b)}`+
+  (ro?(b.mob?`<div class="bs">📞 ${esc(b.mob)}</div>`:''):`<input type="tel" inputmode="tel" placeholder="📞 મોબાઇલ નંબર" data-mob="${b.id}" value="${esc(b.mob||'')}">`)+(ro?'':`<select data-rsel="${b.id}" style="order:3;margin-top:8px;${selSt}">${routeOpts(b.route||'')}</select>`)+
   `<div class="ba"><a class="wa s" id="w${b.id}" target="_blank" rel="noopener" href="${esc(waBk(b))}">📲 WhatsApp</a>`+(ro?'':`<button class="jm" data-pay="${b.id}">${b.paid?'↩ પાછું બાકી':'✅ જમા'}</button><button class="sm" data-bdel="${b.id}">✕</button>`)+`</div>${(!ro&&!b.paid&&cur.payId===b.id)?payForm(b):''}</div>`).join(''):'<div class="row">કોઈ બાકી પેમેન્ટ નથી</div>');
- app.innerHTML=html;app.onchange=null;
+ app.innerHTML=html;
+ const abSave=()=>{const g=id=>{const e=q(id);return e?e.value:''};cur.abd={n:g('ab_n'),a:g('ab_a'),d:g('ab_d'),m:g('ab_m'),r:(cur.abd&&cur.abd.r)||''}};
+ app.onchange=e=>{const t=e.target,ds=t.dataset||{};
+  if(ds.rsel!==undefined){const b=S.bk[ds.rsel];if(!b)return;let v=t.value;if(v==='__add')v=newRoute();b.route=v;save();hist(i0,ro)}
+  else if(t.id==='ab_r'){abSave();let v=t.value;if(v==='__add')v=newRoute();cur.abd.r=v;hist(i0,ro)}};
  app.oninput=e=>{const t=e.target;if(t.dataset.mob!==undefined){const b=S.bk[t.dataset.mob];b.mob=t.value;save();const a=q('w'+b.id);if(a)a.href=waBk(b)}};
  app.onclick=e=>{const t=e.target,ds=t.dataset||{};if(ds.xl){exportXl(i0,t);return}
   if(ds.mo){cur.month=cur.month===ds.mo?'':ds.mo;cur.open=null;hist(i0,ro);return}
@@ -345,9 +368,9 @@ function hist(i0,ro){
   if(ds.cpcx){cur.cpId='';hist(i0,ro);return}
   if(ds.cpok){const k=ds.cpok,mm0=k.split('|')[1],r0=Object.values(S.h).filter(x=>x.i===i0&&x.date.startsWith(mm0)),net=r0.reduce((x,y)=>x+(y.nc||0),0),cp=S.cp[k]||(S.cp[k]={i:i0,m:mm0,pays:[]}),left=Math.max(0,net-sum(cp.pays,'a'));let a=N(q('cp_a').value);if(a<=0)return;if(left>0&&a>left)a=left;cp.pays.push({a,d:today(),ts:Date.now()});cur.cpId='';save();hist(i0,ro);return}
   if(ds.cpund){const cp=S.cp[ds.cpund];if(!cp||!cp.pays.length)return;if(t.dataset.arm){cp.pays.pop();save();hist(i0,ro)}else{t.dataset.arm=1;t.textContent='પાક્કું?'}return}
-  if(ds.abopen){cur.addb=1;hist(i0,ro);return}
-  if(ds.abx){cur.addb=0;hist(i0,ro);return}
-  if(ds.abok){const nm=q('ab_n').value.trim(),am=N(q('ab_a').value);if(!nm&&!am)return;const dt=q('ab_d').value||today();let mb=q('ab_m').value.trim();if(!mb){const pv=Object.values(S.bk).filter(z=>z.i===i0&&z.name.toLowerCase()===nm.toLowerCase()&&z.mob).pop();mb=pv?pv.mob:''}const id='b'+Date.now()+Math.random().toString(36).slice(2,6);S.bk[id]={id,i:i0,date:dt,name:nm,amt:am,mob:mb,paid:false,solo:1};cur.addb=0;save();hist(i0,ro);return}
+  if(ds.abopen){cur.addb=1;cur.abd=null;hist(i0,ro);return}
+  if(ds.abx){cur.addb=0;cur.abd=null;hist(i0,ro);return}
+  if(ds.abok){const nm=q('ab_n').value.trim(),am=N(q('ab_a').value);if(!nm&&!am)return;const dt=q('ab_d').value||today();let mb=q('ab_m').value.trim();if(!mb){const pv=Object.values(S.bk).filter(z=>z.i===i0&&z.name.toLowerCase()===nm.toLowerCase()&&z.mob).pop();mb=pv?pv.mob:''}const id='b'+Date.now()+Math.random().toString(36).slice(2,6);S.bk[id]={id,i:i0,date:dt,name:nm,amt:am,mob:mb,paid:false,solo:1,route:(q('ab_r').value==='__add'?'':q('ab_r').value)};cur.addb=0;cur.abd=null;save();hist(i0,ro);return}
   if(ds.edit){const x=S.h[ds.edit];if(!x||!x.snap)return;S.d[x.i+'|'+x.date+'|e']=JSON.parse(JSON.stringify(x.snap));cur.edit=ds.edit;cur.date=x.date;location.hash='s'+x.i;return}
   if(ds.payok){addPay(ds.payok);hist(i0,ro);return}
   if(ds.paycx){cur.payId='';hist(i0,ro);return}
