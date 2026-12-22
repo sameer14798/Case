@@ -47,15 +47,15 @@ import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultiple
 const fbCfg={apiKey:"AIzaSyDMxcLwQLrQroOdl8YSCFT3VSABdOZd2_I",authDomain:"umiya-cash-37c94.firebaseapp.com",projectId:"umiya-cash-37c94",storageBucket:"umiya-cash-37c94.firebasestorage.app",messagingSenderId:"1698488538",appId:"1:1698488538:web:53e10eb0b0ed33cc1545e3"};
 const fbApp0=initializeApp(fbCfg);let fb;try{fb=initializeFirestore(fbApp0,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()}),experimentalForceLongPolling:true})}catch(e){try{fb=initializeFirestore(fbApp0,{experimentalForceLongPolling:true})}catch(e2){fb=getFirestore(fbApp0)}}
 const FBDB={
- collection:c=>({onSnapshot:(ok,er)=>onSnapshot(collection(fb,c),sn=>ok({docs:sn.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:sn.metadata}),er)}),
- doc:p=>({set:o=>setDoc(doc(fb,p),o),delete:()=>deleteDoc(doc(fb,p)),onSnapshot:(ok,er)=>onSnapshot(doc(fb,p),sn=>ok({exists:sn.exists(),data:()=>sn.data(),metadata:sn.metadata}),er)})
+ collection:c=>({onSnapshot:(ok,er)=>onSnapshot(collection(fb,c),{includeMetadataChanges:true},sn=>ok({docs:sn.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:sn.metadata}),er)}),
+ doc:p=>({set:o=>setDoc(doc(fb,p),o),delete:()=>deleteDoc(doc(fb,p)),onSnapshot:(ok,er)=>onSnapshot(doc(fb,p),{includeMetadataChanges:true},sn=>ok({exists:sn.exists(),data:()=>sn.data(),metadata:sn.metadata}),er)})
 };
 const D=[[500,'₹ 500 નોટ'],[200,'₹ 200 નોટ'],[100,'₹ 100 નોટ'],[50,'₹ 50 નોટ'],[20,'₹ 20 નોટ'],[10,'₹ 10 નોટ'],[10,'₹ 10 સિક્કો'],[5,'₹ 5 સિક્કો'],[2,'₹ 2 સિક્કો'],[1,'₹ 1 સિક્કો']];
 const CL=['#0f766e','#1d4ed8','#b45309','#7e22ce','#be123c','#0e7490','#4d7c0f','#a21caf'];
 let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સેલ્સમેન 3','સેલ્સમેન 4'],d:{},h:{}};
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
 S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.gone=S.gone||{};
-const VER='v7-22dec-diag';let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const VER='v8-22dec-sync';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
 const LS={h:{},bk:{},cp:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
 const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0});
@@ -76,7 +76,7 @@ async function connect(){
  let db=FBDB;
  if(!db){ST='📴 ફક્ત આ મોબાઇલમાં સેવ થાય છે';refresh();return}
  const RM={h:null,bk:null,cp:null,cfg:undefined},RC={};let ready=false;
- setTimeout(()=>{if(ready)return;if(RC.h&&RC.bk&&RC.cp&&RC.cfg){RM.h=RC.h;RM.bk=RC.bk;RM.cp=RC.cp;RM.cfg=RC.cfg;first();ST=navigator.onLine?'⚠️ સર્વર સાથે કનેક્ટ નથી — ફેરફાર મોબાઇલમાં સેવ છે':'📴 ઓફલાઇન — ફેરફાર મોબાઇલમાં સેવ છે, નેટ આવે ત્યારે ઉપડશે';refresh()}},3500);
+ setTimeout(()=>{if(ready)return;if(RC.h&&RC.bk&&RC.cp&&RC.cfg){RM.h=RC.h;RM.bk=RC.bk;RM.cp=RC.cp;RM.cfg=RC.cfg;first();ST=navigator.onLine?'⚠️ સર્વર સાથે કનેક્ટ નથી — ફેરફાર મોબાઇલમાં સેવ છે':'📴 ઓફલાઇન — ફેરફાર મોબાઇલમાં સેવ છે, નેટ આવે ત્યારે ઉપડશે';refresh()}},6000);
  setTimeout(()=>{if(!ready){ST='📴 સિંક થઈ શક્યું નથી (ફક્ત આ મોબાઇલ)';refresh()}},12000);
  const err=e=>{LASTERR=String((e&&(e.code||e.message))||e);ST='⚠️ સિંક એરર '+((e&&e.code)||'');refresh()};
  const first=()=>{
@@ -92,14 +92,14 @@ async function connect(){
   if(!ready){if(sn.metadata.fromCache){RC[c]=m;return}RM[c]=m;tryFirst();return}
   if(!sn.metadata.fromCache&&(ST.startsWith('📴')||ST.startsWith('⚠️ સર્વર')))ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';
   const nj={};Object.keys(m).forEach(k=>{nj[k]=JSON.stringify(m[k])});
-  if(JSON.stringify(nj)===JSON.stringify(LS[c]))return;
+  if(Object.keys(nj).length===Object.keys(LS[c]).length&&Object.keys(nj).every(k=>LS[c][k]!==undefined&&canon(JSON.parse(LS[c][k]))===canon(m[k])))return;
   LS[c]=nj;S[c]={};Object.keys(m).forEach(k=>{S[c][k]=JSON.parse(nj[k])});lsave();refresh();
  },err));
  db.doc('cfg/main').onSnapshot(sn=>{
   const m=sn.exists?sn.data():null;
   if(!ready){if(sn.metadata.fromCache){RC.cfg=m;return}RM.cfg=m;tryFirst();return}
   if(!sn.metadata.fromCache&&(ST.startsWith('📴')||ST.startsWith('⚠️ સર્વર')))ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';
-  if(!m||cfgOf(m)===LS.cfg)return;
+  if(!m||canon(JSON.parse(cfgOf(m)))===canon(JSON.parse(LS.cfg||'null')))return;
   applyCfgData(m);LS.cfg=cfgOf(S);lsave();refresh();
  },err);
 }
