@@ -38,14 +38,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;t
 .bk input{width:100%;padding:8px;font-size:16px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);margin-bottom:8px}
 .bk{display:flex;flex-direction:column}.bk .bt{order:0}.bk .bs{order:1}.bk .ba{order:2;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin-bottom:2px}.bk input{order:3;margin:8px 0 0}.bk .jm{padding:8px 10px;font-size:13px;white-space:nowrap}.bk a.wa.s{padding:8px 10px;font-size:13px}
 .bk .jm{padding:8px 12px;font-size:14px;font-weight:700;border:0;border-radius:8px;background:#16a34a;color:#fff;cursor:pointer}
-#sync{position:fixed;right:10px;top:6px;padding:4px 10px;border-radius:16px;font-size:12px;font-weight:700;color:#fff;background:#16a34a;z-index:9;pointer-events:none}body{padding-bottom:90px}
+#sync{position:fixed;right:10px;top:6px;padding:4px 10px;border-radius:16px;font-size:12px;font-weight:700;color:#fff;background:#16a34a;z-index:9;cursor:pointer}body{padding-bottom:90px}
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.dc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.dc small{display:block;color:var(--mu);font-size:13px}.dc b{display:block;font-size:22px;margin-top:2px}
 </style></head><body><div class="w" id="app"></div><div id="sync"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const fbCfg={apiKey:"AIzaSyDMxcLwQLrQroOdl8YSCFT3VSABdOZd2_I",authDomain:"umiya-cash-37c94.firebaseapp.com",projectId:"umiya-cash-37c94",storageBucket:"umiya-cash-37c94.firebasestorage.app",messagingSenderId:"1698488538",appId:"1:1698488538:web:53e10eb0b0ed33cc1545e3"};
-const fbApp0=initializeApp(fbCfg);let fb;try{fb=initializeFirestore(fbApp0,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fb=getFirestore(fbApp0)}
+const fbApp0=initializeApp(fbCfg);let fb;try{fb=initializeFirestore(fbApp0,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()}),experimentalForceLongPolling:true})}catch(e){try{fb=initializeFirestore(fbApp0,{experimentalForceLongPolling:true})}catch(e2){fb=getFirestore(fbApp0)}}
 const FBDB={
  collection:c=>({onSnapshot:(ok,er)=>onSnapshot(collection(fb,c),sn=>ok({docs:sn.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:sn.metadata}),er)}),
  doc:p=>({set:o=>setDoc(doc(fb,p),o),delete:()=>deleteDoc(doc(fb,p)),onSnapshot:(ok,er)=>onSnapshot(doc(fb,p),sn=>ok({exists:sn.exists(),data:()=>sn.data(),metadata:sn.metadata}),er)})
@@ -55,7 +55,7 @@ const CL=['#0f766e','#1d4ed8','#b45309','#7e22ce','#be123c','#0e7490','#4d7c0f',
 let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સેલ્સમેન 3','સેલ્સમેન 4'],d:{},h:{}};
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
 S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.gone=S.gone||{};
-let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const VER='v7-22dec-diag';let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
 const LS={h:{},bk:{},cp:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
 const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0});
@@ -65,9 +65,9 @@ function push(){
  if(!DB||!synced)return;
  try{
   ['h','bk','cp'].forEach(c=>{const cu=S[c],pv=LS[c];
-   Object.keys(cu).forEach(k=>{const j=JSON.stringify(cu[k]);if(pv[k]!==j){pv[k]=j;DB.doc(c+'/'+enc(k)).set(JSON.parse(j)).catch(()=>{ST='⚠️ સેવ ન થયું'})}});
-   Object.keys(pv).forEach(k=>{if(!(k in cu)){delete pv[k];DB.doc(c+'/'+enc(k)).delete().catch(()=>{ST='⚠️ સેવ ન થયું'})}})});
-  const cg=cfgOf(S);if(cg!==LS.cfg){LS.cfg=cg;DB.doc('cfg/main').set(JSON.parse(cg)).catch(()=>{ST='⚠️ સેવ ન થયું'})}
+   Object.keys(cu).forEach(k=>{const j=JSON.stringify(cu[k]);if(pv[k]!==j){pv[k]=j;DB.doc(c+'/'+enc(k)).set(JSON.parse(j)).catch(e=>{LASTERR=String((e&&(e.code||e.message))||e);ST='⚠️ સેવ ન થયું'})}});
+   Object.keys(pv).forEach(k=>{if(!(k in cu)){delete pv[k];DB.doc(c+'/'+enc(k)).delete().catch(e=>{LASTERR=String((e&&(e.code||e.message))||e);ST='⚠️ સેવ ન થયું'})}})});
+  const cg=cfgOf(S);if(cg!==LS.cfg){LS.cfg=cg;DB.doc('cfg/main').set(JSON.parse(cg)).catch(e=>{LASTERR=String((e&&(e.code||e.message))||e);ST='⚠️ સેવ ન થયું'})}
  }catch(e){}
 }
 function refresh(){const h=location.hash.slice(1);if(!h||h==='a'||/^[hv]\d+$/.test(h))route()}
@@ -76,9 +76,9 @@ async function connect(){
  let db=FBDB;
  if(!db){ST='📴 ફક્ત આ મોબાઇલમાં સેવ થાય છે';refresh();return}
  const RM={h:null,bk:null,cp:null,cfg:undefined},RC={};let ready=false;
- setTimeout(()=>{if(ready)return;if(RC.h&&RC.bk&&RC.cp&&RC.cfg){RM.h=RC.h;RM.bk=RC.bk;RM.cp=RC.cp;RM.cfg=RC.cfg;first();ST='📴 ઓફલાઇન — ફેરફાર મોબાઇલમાં સેવ છે, નેટ આવે ત્યારે ઉપડશે';refresh()}},3500);
+ setTimeout(()=>{if(ready)return;if(RC.h&&RC.bk&&RC.cp&&RC.cfg){RM.h=RC.h;RM.bk=RC.bk;RM.cp=RC.cp;RM.cfg=RC.cfg;first();ST=navigator.onLine?'⚠️ સર્વર સાથે કનેક્ટ નથી — ફેરફાર મોબાઇલમાં સેવ છે':'📴 ઓફલાઇન — ફેરફાર મોબાઇલમાં સેવ છે, નેટ આવે ત્યારે ઉપડશે';refresh()}},3500);
  setTimeout(()=>{if(!ready){ST='📴 સિંક થઈ શક્યું નથી (ફક્ત આ મોબાઇલ)';refresh()}},12000);
- const err=e=>{ST='⚠️ સિંક એરર '+((e&&e.code)||'');refresh()};
+ const err=e=>{LASTERR=String((e&&(e.code||e.message))||e);ST='⚠️ સિંક એરર '+((e&&e.code)||'');refresh()};
  const first=()=>{
   ready=true;DB=db;const flag=(()=>{try{return localStorage.getItem('cc_sync')}catch(e){return null}})();
   ['h','bk','cp'].forEach(c=>{const m=RM[c];LS[c]={};Object.keys(m).forEach(k=>{LS[c][k]=JSON.stringify(m[k])});if(flag&&!dirty)S[c]={};Object.keys(m).forEach(k=>{if(!dirty||!(k in S[c]))S[c][k]=JSON.parse(LS[c][k])})});
@@ -90,7 +90,7 @@ async function connect(){
  ['h','bk','cp'].forEach(c=>db.collection(c).onSnapshot(sn=>{
   const m={};sn.docs.forEach(d=>{m[dec(d.id)]=d.data()});
   if(!ready){if(sn.metadata.fromCache){RC[c]=m;return}RM[c]=m;tryFirst();return}
-  if(!sn.metadata.fromCache&&ST.startsWith('📴'))ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';
+  if(!sn.metadata.fromCache&&(ST.startsWith('📴')||ST.startsWith('⚠️ સર્વર')))ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';
   const nj={};Object.keys(m).forEach(k=>{nj[k]=JSON.stringify(m[k])});
   if(JSON.stringify(nj)===JSON.stringify(LS[c]))return;
   LS[c]=nj;S[c]={};Object.keys(m).forEach(k=>{S[c][k]=JSON.parse(nj[k])});lsave();refresh();
@@ -98,7 +98,7 @@ async function connect(){
  db.doc('cfg/main').onSnapshot(sn=>{
   const m=sn.exists?sn.data():null;
   if(!ready){if(sn.metadata.fromCache){RC.cfg=m;return}RM.cfg=m;tryFirst();return}
-  if(!sn.metadata.fromCache&&ST.startsWith('📴'))ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';
+  if(!sn.metadata.fromCache&&(ST.startsWith('📴')||ST.startsWith('⚠️ સર્વર')))ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';
   if(!m||cfgOf(m)===LS.cfg)return;
   applyCfgData(m);LS.cfg=cfgOf(S);lsave();refresh();
  },err);
@@ -210,7 +210,7 @@ async function exportXl(i0,btn){
 }
 function adminHome(){
  app.oninput=app.onchange=app.onclick=null;unl={};unv={};cur.edit=null;cur.addb=0;
- app.innerHTML='<button class="back" id="lgo" style="color:#dc2626;font-weight:700">🚪 લૉગઆઉટ</button><div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>🔐 એડમિન</h1>'+dash()+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='s${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='h${i}'">📊 હિસાબ</button><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<div id="addbox"><button class="big" id="addsm" style="color:var(--ac)">➕ સેલ્સમેન ઉમેરો</button></div><button class="big" onclick="location.hash=\'o\'" style="margin:14px 0 20px;padding:12px;font-size:15px;text-align:center;color:var(--mu)">🔑 માલિક / PIN રીસેટ</button><div style="display:flex;gap:8px"><button class="big" id="bkdl" style="margin:0;padding:12px;font-size:15px;text-align:center;flex:1">📥 Backup</button><button class="big" id="bkrs" style="margin:0;padding:12px;font-size:15px;text-align:center;flex:1">📤 Restore</button></div><div id="bkmsg" style="margin:10px 0 8px"></div><div id="inst"></div><input type="file" id="rf" accept=".json,application/json" style="display:none">';
+ app.innerHTML='<button class="back" id="lgo" style="color:#dc2626;font-weight:700">🚪 લૉગઆઉટ</button><div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>🔐 એડમિન</h1>'+dash()+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='s${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='h${i}'">📊 હિસાબ</button><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<div id="addbox"><button class="big" id="addsm" style="color:var(--ac)">➕ સેલ્સમેન ઉમેરો</button></div><button class="big" onclick="location.hash=\'o\'" style="margin:14px 0 20px;padding:12px;font-size:15px;text-align:center;color:var(--mu)">🔑 માલિક / PIN રીસેટ</button><div style="display:flex;gap:8px"><button class="big" id="bkdl" style="margin:0;padding:12px;font-size:15px;text-align:center;flex:1">📥 Backup</button><button class="big" id="bkrs" style="margin:0;padding:12px;font-size:15px;text-align:center;flex:1">📤 Restore</button></div><div id="bkmsg" style="margin:10px 0 8px"></div><div id="inst"></div><div style="text-align:center;font-size:11px;color:var(--mu);margin:8px">આવૃત્તિ '+VER+'</div><input type="file" id="rf" accept=".json,application/json" style="display:none">';
  q('lgo').onclick=adminLogout;
  app.onclick=e=>{const g=e.target.closest('[data-bkgo]');if(g){const nm=doBackup();adminHome();showBk(nm);return}const ok=e.target.closest('[data-payok]');if(ok){addPay(ok.dataset.payok);adminHome();return}if(e.target.closest('[data-paycx]')){cur.payId='';adminHome();return}const p=e.target.closest('[data-pay]');if(p){cur.payId=cur.payId===p.dataset.pay?'':p.dataset.pay;adminHome();return}const c=e.target.closest('[data-dd]');if(c){cur.dd=cur.dd===c.dataset.dd?'':c.dataset.dd;adminHome()}};
  q('bkdl').onclick=()=>{const nm=doBackup();adminHome();showBk(nm)};showInst();q('bkrs').onclick=()=>q('rf').click();q('rf').onchange=onRestoreFile;
@@ -350,7 +350,7 @@ function gate(kind,i,then){
 }
 function home(){
  app.oninput=app.onchange=app.onclick=null;unl={};unv={};own=false;cur.edit=null;cur.addb=0;
- app.innerHTML='<div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>કેશ કાઉન્ટ</h1><div style="font-size:13px;color:var(--mu);margin-bottom:6px">'+ST+'</div>'+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='v${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<button class="big" onclick="location.hash=\'a\'" style="margin:22px 0 20px;padding:14px;font-size:17px;text-align:center;color:var(--ac)">🔐 એડમિન લૉગિન</button><div id="inst"></div>';showInst();
+ app.innerHTML='<div class="brand">UMIYA ENTERPRISES<br>REAL BITES!</div><h1>કેશ કાઉન્ટ</h1><div style="font-size:13px;color:var(--mu);margin-bottom:6px">'+ST+'</div>'+S.names.map((n,i)=>S.gone[i]?'':`<div class="nr"><button class="big sb" style="background:${CL[i%CL.length]}" onclick="location.hash='v${i}'">${esc(n)}</button><div class="ab"><button class="big" onclick="location.hash='v${i}'">👁 વ્યૂ</button></div></div>`).join('')+'<button class="big" onclick="location.hash=\'a\'" style="margin:22px 0 20px;padding:14px;font-size:17px;text-align:center;color:var(--ac)">🔐 એડમિન લૉગિન</button><div id="inst"></div><div style="text-align:center;font-size:11px;color:var(--mu);margin:8px">આવૃત્તિ '+VER+'</div>';showInst();
 }
 const ADM=()=>{try{return localStorage.getItem('cc_admin')==='1'}catch(e){return false}};
 function adminLogout(){try{localStorage.removeItem('cc_admin')}catch(e){}own=false;unl={};unv={};if(location.hash)location.hash='';else route()}
@@ -377,11 +377,17 @@ function ownerPanel(){
   else if(t.id==='op')setPin('o',0,ownerPanel)};
 }
 function route(){const h=location.hash.slice(1),m=/^([shv])(\d+)$/.exec(h);if(m&&S.names[+m[2]]!==undefined&&!S.gone[+m[2]]){const i=+m[2],c=m[1];if(c==='v')gate('v',i,()=>hist(i,true));else gate('h',i,()=>c==='s'?page(i):hist(i,false))}else if(h==='o')ownerGate();else if(h==='a'||(!h&&ADM()))adminGate();else home();window.scrollTo(0,0)}
+async function diag(){
+ const t=async u=>{try{await Promise.race([fetch(u,{mode:'no-cors',cache:'no-store'}),new Promise((_,r)=>setTimeout(r,5000))]);return 'OK'}catch(e){return 'બંધ/ધીમું'}};
+ const [a,b]=await Promise.all([t('https://firestore.googleapis.com/'),t('https://www.gstatic.com/generate_204')]);
+ alert('આવૃત્તિ: '+VER+'\nઇન્ટરનેટ: '+(navigator.onLine?'ચાલુ':'બંધ')+'\nસ્થિતિ: '+ST+'\nFirebase સર્વર: '+a+'\nGoogle (gstatic): '+b+'\nછેલ્લો એરર: '+(LASTERR||'નથી'));
+}
 let ip=null;
 function showInst(){const b=q('inst');if(b&&ip){b.innerHTML='<button class="big" id="instb" style="margin:6px 0;padding:12px;font-size:15px;text-align:center;color:var(--ac)">📲 હોમ સ્ક્રીન પર ઉમેરો (App જેવું)</button>';q('instb').onclick=()=>{ip.prompt();ip=null;b.innerHTML=''}}}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;showInst()});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 addEventListener('hashchange',route);route();connect();
+document.getElementById('sync').onclick=diag;
 setInterval(()=>{const b=document.getElementById('sync');b.textContent=ST.startsWith('☁️')?'☁️ સિંક ચાલુ':ST.startsWith('⏳')?'⏳ સિંક…':ST.startsWith('📴')?'📴 ઓફલાઇન':'⚠️ સિંક સમસ્યા';b.style.background=ST.startsWith('☁️')?'#16a34a':'#dc2626'},1000);
 addEventListener('offline',()=>{ST='📴 ઇન્ટરનેટ બંધ છે'});
 addEventListener('online',()=>{if(synced)ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ'});
