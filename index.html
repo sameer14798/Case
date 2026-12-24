@@ -57,7 +57,7 @@ let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સે�
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
 const DEF_ROUTES=['CTM','ESTATE','METRO','UNITED SCHOOL','MADHAV HOMES','SURYAM','RTO','VASTRAL RING ROAD','NEW MANINAGAR','RABARI COLONY 02','AAGMAN','ARBUDANAGAR','ODHAV GIDC','ODHAV ROAD','RADHE CHEMBER','TANMAN','VIDHYANAGAR','ADINATHNAGAR','RABARI COLONY 01','RAJENDRA PARK','RING ROAD','SILVER CITY','SUMINPARK','SURELIYA 1','SURELIYA 2'];
 S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.ck=S.ck||{};S.ex=S.ex||{};S.rb=S.rb||{};S.lv=S.lv||{};S.pu=S.pu||{};S.rm=S.rm||{};S.gone=S.gone||{};S.admDev=Array.isArray(S.admDev)?S.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'યૂઝર 1':x.label==='પપ્પાનો ફોન'?'યૂઝર 2':x.label})):[];if(!S.routes||!S.routes.length)S.routes=DEF_ROUTES.slice();
-const VER='v34-24dec-reminder';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const VER='v35-24dec-sync-fix';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
 const LS={h:{},bk:{},cp:{},bn:{},ck:{},ex:{},rb:{},lv:{},pu:{},rm:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
 const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0,routes:o.routes||[],admDev:Array.isArray(o.admDev)?o.admDev:[],admRec:o.admRec||'',admRecAt:o.admRecAt||0});
@@ -78,18 +78,18 @@ async function connect(){
  let db=FBDB;
  if(!db){ST='📴 ફક્ત આ મોબાઇલમાં સેવ થાય છે';refresh();return}
  const RM={h:null,bk:null,cp:null,bn:null,ck:null,ex:null,rb:null,lv:null,pu:null,rm:null,cfg:undefined},RC={};let ready=false;
- setTimeout(()=>{if(ready)return;if(RC.h&&RC.bk&&RC.cp&&RC.bn&&RC.ck&&RC.ex&&RC.rb&&RC.lv&&RC.pu&&RC.cfg){RM.h=RC.h;RM.bk=RC.bk;RM.cp=RC.cp;RM.bn=RC.bn;RM.ck=RC.ck;RM.ex=RC.ex;RM.rb=RC.rb;RM.lv=RC.lv;RM.pu=RC.pu;RM.cfg=RC.cfg;first();ST=navigator.onLine?'⚠️ સર્વર સાથે કનેક્ટ નથી — ફેરફાર મોબાઇલમાં સેવ છે':'📴 ઓફલાઇન — ફેરફાર મોબાઇલમાં સેવ છે, નેટ આવે ત્યારે ઉપડશે';refresh()}},6000);
+ setTimeout(()=>{if(ready)return;if(RC.h&&RC.bk&&RC.cp&&RC.bn&&RC.ck&&RC.ex&&RC.rb&&RC.lv&&RC.pu&&RC.rm&&RC.cfg){RM.h=RC.h;RM.bk=RC.bk;RM.cp=RC.cp;RM.bn=RC.bn;RM.ck=RC.ck;RM.ex=RC.ex;RM.rb=RC.rb;RM.lv=RC.lv;RM.pu=RC.pu;RM.rm=RC.rm;RM.cfg=RC.cfg;first();ST=navigator.onLine?'⚠️ સર્વર સાથે કનેક્ટ નથી — ફેરફાર મોબાઇલમાં સેવ છે':'📴 ઓફલાઇન — ફેરફાર મોબાઇલમાં સેવ છે, નેટ આવે ત્યારે ઉપડશે';refresh()}},6000);
  setTimeout(()=>{if(!ready){ST='📴 સિંક થઈ શક્યું નથી (ફક્ત આ મોબાઇલ)';refresh()}},12000);
  const err=e=>{LASTERR=String((e&&(e.code||e.message))||e);ST='⚠️ સિંક એરર '+((e&&e.code)||'');refresh()};
  const first=()=>{
   ready=true;DB=db;const flag=(()=>{try{return localStorage.getItem('cc_sync')}catch(e){return null}})();
-  ['h','bk','cp','bn','ck','ex','rb','lv','pu','rm'].forEach(c=>{const m=RM[c];LS[c]={};Object.keys(m).forEach(k=>{LS[c][k]=JSON.stringify(m[k])});if(flag&&!dirty)S[c]={};Object.keys(m).forEach(k=>{if(!dirty||!(k in S[c]))S[c][k]=JSON.parse(LS[c][k])})});
+  ['h','bk','cp','bn','ck','ex','rb','lv','pu','rm'].forEach(c=>{const m=RM[c]||{};LS[c]={};Object.keys(m).forEach(k=>{LS[c][k]=JSON.stringify(m[k])});if(flag&&!dirty)S[c]={};Object.keys(m).forEach(k=>{if(!dirty||!(k in S[c]))S[c][k]=JSON.parse(LS[c][k])})});
   if(RM.cfg){applyCfgData(RM.cfg);LS.cfg=cfgOf(RM.cfg)}else LS.cfg='';
   try{localStorage.setItem('cc_sync','1')}catch(e){}
   Object.values(S.bk).forEach(b=>{if(b.route&&!S.routes.includes(b.route))S.routes.push(b.route)});
   synced=true;ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';lsave();push();refresh();
  };
- const tryFirst=()=>{if(RM.h&&RM.bk&&RM.cp&&RM.bn&&RM.ck&&RM.ex&&RM.rb&&RM.lv&&RM.pu&&RM.cfg!==undefined)first()};
+ const tryFirst=()=>{if(RM.h&&RM.bk&&RM.cp&&RM.bn&&RM.ck&&RM.ex&&RM.rb&&RM.lv&&RM.pu&&RM.rm&&RM.cfg!==undefined)first()};
  ['h','bk','cp','bn','ck','ex','rb','lv','pu','rm'].forEach(c=>db.collection(c).onSnapshot(sn=>{
   const m={};sn.docs.forEach(d=>{m[dec(d.id)]=d.data()});
   if(!ready){if(sn.metadata.fromCache){RC[c]=m;return}RM[c]=m;tryFirst();return}
