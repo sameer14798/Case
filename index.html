@@ -56,9 +56,9 @@ const CL=['#0f766e','#1d4ed8','#b45309','#7e22ce','#be123c','#0e7490','#4d7c0f',
 let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સેલ્સમેન 3','સેલ્સમેન 4'],d:{},h:{}};
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
 const DEF_ROUTES=['CTM','ESTATE','METRO','UNITED SCHOOL','MADHAV HOMES','SURYAM','RTO','VASTRAL RING ROAD','NEW MANINAGAR','RABARI COLONY 02','AAGMAN','ARBUDANAGAR','ODHAV GIDC','ODHAV ROAD','RADHE CHEMBER','TANMAN','VIDHYANAGAR','ADINATHNAGAR','RABARI COLONY 01','RAJENDRA PARK','RING ROAD','SILVER CITY','SUMINPARK','SURELIYA 1','SURELIYA 2'];
-S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.ck=S.ck||{};S.ex=S.ex||{};S.rb=S.rb||{};S.lv=S.lv||{};S.pu=S.pu||{};S.rm=S.rm||{};S.gone=S.gone||{};S.admDev=Array.isArray(S.admDev)?S.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'યૂઝર 1':x.label==='પપ્પાનો ફોન'?'યૂઝર 2':x.label})):[];if(!S.routes||!S.routes.length)S.routes=DEF_ROUTES.slice();
-const VER='v36-24dec-reminder-edit-wa';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
-const LS={h:{},bk:{},cp:{},bn:{},ck:{},ex:{},rb:{},lv:{},pu:{},rm:{},cfg:''};
+S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.ck=S.ck||{};S.ex=S.ex||{};S.rb=S.rb||{};S.lv=S.lv||{};S.pu=S.pu||{};S.rm=S.rm||{};S.rp=S.rp||{};S.gone=S.gone||{};S.admDev=Array.isArray(S.admDev)?S.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'યૂઝર 1':x.label==='પપ્પાનો ફોન'?'યૂઝર 2':x.label})):[];if(!S.routes||!S.routes.length)S.routes=DEF_ROUTES.slice();
+const VER='v37-24dec-replacement';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const LS={h:{},bk:{},cp:{},bn:{},ck:{},ex:{},rb:{},lv:{},pu:{},rm:{},rp:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
 const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0,routes:o.routes||[],admDev:Array.isArray(o.admDev)?o.admDev:[],admRec:o.admRec||'',admRecAt:o.admRecAt||0});
 const lsave=()=>{try{localStorage.setItem('cc2',JSON.stringify(S))}catch(e){}};
@@ -66,31 +66,31 @@ const save=()=>{if(!synced)dirty=true;lsave();push()};
 function push(){
  if(!DB||!synced)return;
  try{
-  ['h','bk','cp','bn','ck','ex','rb','lv','pu','rm'].forEach(c=>{const cu=S[c],pv=LS[c];
+  ['h','bk','cp','bn','ck','ex','rb','lv','pu','rm','rp'].forEach(c=>{const cu=S[c],pv=LS[c];
    Object.keys(cu).forEach(k=>{const j=JSON.stringify(cu[k]);if(pv[k]!==j){pv[k]=j;DB.doc(c+'/'+enc(k)).set(JSON.parse(j)).catch(e=>{LASTERR=String((e&&(e.code||e.message))||e);ST='⚠️ સેવ ન થયું'})}});
    Object.keys(pv).forEach(k=>{if(!(k in cu)){delete pv[k];DB.doc(c+'/'+enc(k)).delete().catch(e=>{LASTERR=String((e&&(e.code||e.message))||e);ST='⚠️ સેવ ન થયું'})}})});
   const cg=cfgOf(S);if(cg!==LS.cfg){LS.cfg=cg;DB.doc('cfg/main').set(JSON.parse(cg)).catch(e=>{LASTERR=String((e&&(e.code||e.message))||e);ST='⚠️ સેવ ન થયું'})}
  }catch(e){}
 }
-function refresh(){const h=location.hash.slice(1);if(!h||h==='a'||h==='b'||h==='bh'||h==='fx'||h==='vx'||h==='rb'||h==='lv'||/^[hv]\d+$/.test(h))route()}
+function refresh(){const h=location.hash.slice(1);if(!h||h==='a'||h==='b'||h==='bh'||h==='fx'||h==='vx'||h==='rb'||h==='lv'||h==='pu'||h==='rp'||/^[hv]\d+$/.test(h))route()}
 function applyCfgData(m){if(m.names&&m.names.length)S.names=m.names;S.pin=m.pin||{};S.vpin=m.vpin||{};S.owner=m.owner||undefined;S.gone=m.gone||{};if(m.bkm)S.bkm=1;if(m.routes&&m.routes.length)S.routes=m.routes;if(Array.isArray(m.admDev))S.admDev=m.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'યૂઝર 1':x.label==='પપ્પાનો ફોન'?'યૂઝર 2':x.label}));S.admRec=m.admRec||'';S.admRecAt=m.admRecAt||0}
 async function connect(){
  let db=FBDB;
  if(!db){ST='📴 ફક્ત આ મોબાઇલમાં સેવ થાય છે';refresh();return}
- const RM={h:null,bk:null,cp:null,bn:null,ck:null,ex:null,rb:null,lv:null,pu:null,rm:null,cfg:undefined},RC={};let ready=false;
- setTimeout(()=>{if(ready)return;if(RC.h&&RC.bk&&RC.cp&&RC.bn&&RC.ck&&RC.ex&&RC.rb&&RC.lv&&RC.pu&&RC.rm&&RC.cfg){RM.h=RC.h;RM.bk=RC.bk;RM.cp=RC.cp;RM.bn=RC.bn;RM.ck=RC.ck;RM.ex=RC.ex;RM.rb=RC.rb;RM.lv=RC.lv;RM.pu=RC.pu;RM.rm=RC.rm;RM.cfg=RC.cfg;first();ST=navigator.onLine?'⚠️ સર્વર સાથે કનેક્ટ નથી — ફેરફાર મોબાઇલમાં સેવ છે':'📴 ઓફલાઇન — ફેરફાર મોબાઇલમાં સેવ છે, નેટ આવે ત્યારે ઉપડશે';refresh()}},6000);
+ const RM={h:null,bk:null,cp:null,bn:null,ck:null,ex:null,rb:null,lv:null,pu:null,rm:null,rp:null,cfg:undefined},RC={};let ready=false;
+ setTimeout(()=>{if(ready)return;if(RC.h&&RC.bk&&RC.cp&&RC.bn&&RC.ck&&RC.ex&&RC.rb&&RC.lv&&RC.pu&&RC.rm&&RC.rp&&RC.cfg){RM.h=RC.h;RM.bk=RC.bk;RM.cp=RC.cp;RM.bn=RC.bn;RM.ck=RC.ck;RM.ex=RC.ex;RM.rb=RC.rb;RM.lv=RC.lv;RM.pu=RC.pu;RM.rm=RC.rm;RM.rp=RC.rp;RM.cfg=RC.cfg;first();ST=navigator.onLine?'⚠️ સર્વર સાથે કનેક્ટ નથી — ફેરફાર મોબાઇલમાં સેવ છે':'📴 ઓફલાઇન — ફેરફાર મોબાઇલમાં સેવ છે, નેટ આવે ત્યારે ઉપડશે';refresh()}},6000);
  setTimeout(()=>{if(!ready){ST='📴 સિંક થઈ શક્યું નથી (ફક્ત આ મોબાઇલ)';refresh()}},12000);
  const err=e=>{LASTERR=String((e&&(e.code||e.message))||e);ST='⚠️ સિંક એરર '+((e&&e.code)||'');refresh()};
  const first=()=>{
   ready=true;DB=db;const flag=(()=>{try{return localStorage.getItem('cc_sync')}catch(e){return null}})();
-  ['h','bk','cp','bn','ck','ex','rb','lv','pu','rm'].forEach(c=>{const m=RM[c]||{};LS[c]={};Object.keys(m).forEach(k=>{LS[c][k]=JSON.stringify(m[k])});if(flag&&!dirty)S[c]={};Object.keys(m).forEach(k=>{if(!dirty||!(k in S[c]))S[c][k]=JSON.parse(LS[c][k])})});
+  ['h','bk','cp','bn','ck','ex','rb','lv','pu','rm','rp'].forEach(c=>{const m=RM[c]||{};LS[c]={};Object.keys(m).forEach(k=>{LS[c][k]=JSON.stringify(m[k])});if(flag&&!dirty)S[c]={};Object.keys(m).forEach(k=>{if(!dirty||!(k in S[c]))S[c][k]=JSON.parse(LS[c][k])})});
   if(RM.cfg){applyCfgData(RM.cfg);LS.cfg=cfgOf(RM.cfg)}else LS.cfg='';
   try{localStorage.setItem('cc_sync','1')}catch(e){}
   Object.values(S.bk).forEach(b=>{if(b.route&&!S.routes.includes(b.route))S.routes.push(b.route)});
   synced=true;ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';lsave();push();refresh();
  };
- const tryFirst=()=>{if(RM.h&&RM.bk&&RM.cp&&RM.bn&&RM.ck&&RM.ex&&RM.rb&&RM.lv&&RM.pu&&RM.rm&&RM.cfg!==undefined)first()};
- ['h','bk','cp','bn','ck','ex','rb','lv','pu','rm'].forEach(c=>db.collection(c).onSnapshot(sn=>{
+ const tryFirst=()=>{if(RM.h&&RM.bk&&RM.cp&&RM.bn&&RM.ck&&RM.ex&&RM.rb&&RM.lv&&RM.pu&&RM.rm&&RM.rp&&RM.cfg!==undefined)first()};
+ ['h','bk','cp','bn','ck','ex','rb','lv','pu','rm','rp'].forEach(c=>db.collection(c).onSnapshot(sn=>{
   const m={};sn.docs.forEach(d=>{m[dec(d.id)]=d.data()});
   if(!ready){if(sn.metadata.fromCache){RC[c]=m;return}RM[c]=m;tryFirst();return}
   if(!sn.metadata.fromCache&&(ST.startsWith('📴')||ST.startsWith('⚠️ સર્વર')))ST='☁️ બધા મોબાઇલમાં સિંક ચાલુ';
@@ -279,7 +279,7 @@ function dash(){
  return h+'<div style="height:10px"></div>';
 }
 function doBackup(){
- const o={app:'umiya-cash',v:1,at:new Date().toISOString(),names:S.names,pin:S.pin,vpin:S.vpin,gone:S.gone,h:S.h,bk:S.bk,cp:S.cp,bn:S.bn,ck:S.ck,ex:S.ex,rb:S.rb,lv:S.lv,pu:S.pu,rm:S.rm,routes:S.routes,admDev:S.admDev||[],admRec:S.admRec||'',admRecAt:S.admRecAt||0};
+ const o={app:'umiya-cash',v:1,at:new Date().toISOString(),names:S.names,pin:S.pin,vpin:S.vpin,gone:S.gone,h:S.h,bk:S.bk,cp:S.cp,bn:S.bn,ck:S.ck,ex:S.ex,rb:S.rb,lv:S.lv,pu:S.pu,rm:S.rm,rp:S.rp,routes:S.routes,admDev:S.admDev||[],admRec:S.admRec||'',admRecAt:S.admRecAt||0};
  const nm='umiya-backup-'+today()+'.json';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();
  try{localStorage.setItem('cc_lastbk',today())}catch(e){}
@@ -292,7 +292,7 @@ function onRestoreFile(e){
   let o;try{o=JSON.parse(t)}catch(x){o=null}
   if(!o||o.app!=='umiya-cash'||!o.h||!o.bk||!o.names){q('bkmsg').innerHTML='<span style="color:#dc2626">⚠️ આ સાચી Backup ફાઇલ નથી</span>';return}
   q('bkmsg').innerHTML=`<div class="bk bad">📤 ફાઇલમાં: ${Object.keys(o.h).length} હિસાબ એન્ટ્રી, ${Object.keys(o.bk).length} બાકી એન્ટ્રી, ${o.names.length} સેલ્સમેન.<br><b>હાલનો બધો ડેટા આ ફાઇલથી બદલાઈ જશે.</b><div class="ba" style="margin-top:8px"><button class="jm" id="rok">✅ હા, રીસ્ટોર કરો</button><button class="sm" id="rno">રદ કરો</button></div></div>`;
-  q('rok').onclick=()=>{S.names=o.names;S.pin=o.pin||{};S.vpin=o.vpin||{};S.gone=o.gone||{};S.h=o.h;S.bk=o.bk;S.cp=o.cp||{};S.bn=o.bn||{};S.ck=o.ck||{};S.ex=o.ex||{};S.rb=o.rb||{};S.lv=o.lv||{};S.pu=o.pu||{};S.rm=o.rm||{};S.bkm=1;if(o.routes&&o.routes.length)S.routes=o.routes.slice();if(Array.isArray(o.admDev))S.admDev=o.admDev;if(o.admRec!==undefined){S.admRec=o.admRec||'';S.admRecAt=o.admRecAt||0}Object.values(S.bk).forEach(b=>{if(b.route&&!S.routes.includes(b.route))S.routes.push(b.route)});save();adminHome();q('bkmsg').innerHTML='<span style="color:#16a34a;font-weight:700">✅ રીસ્ટોર થઈ ગયું</span>'};
+  q('rok').onclick=()=>{S.names=o.names;S.pin=o.pin||{};S.vpin=o.vpin||{};S.gone=o.gone||{};S.h=o.h;S.bk=o.bk;S.cp=o.cp||{};S.bn=o.bn||{};S.ck=o.ck||{};S.ex=o.ex||{};S.rb=o.rb||{};S.lv=o.lv||{};S.pu=o.pu||{};S.rm=o.rm||{};S.rp=o.rp||{};S.bkm=1;if(o.routes&&o.routes.length)S.routes=o.routes.slice();if(Array.isArray(o.admDev))S.admDev=o.admDev;if(o.admRec!==undefined){S.admRec=o.admRec||'';S.admRecAt=o.admRecAt||0}Object.values(S.bk).forEach(b=>{if(b.route&&!S.routes.includes(b.route))S.routes.push(b.route)});save();adminHome();q('bkmsg').innerHTML='<span style="color:#16a34a;font-weight:700">✅ રીસ્ટોર થઈ ગયું</span>'};
   q('rno').onclick=()=>{q('bkmsg').innerHTML='';q('rf').value=''};
  });
 }
@@ -339,7 +339,7 @@ function purchasePage(){
  const pend=all.filter(x=>!x.done).sort((a,b)=>a.pay<b.pay?-1:1);
  const f='width:100%;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);margin-top:4px';
  const box=x=>`<div class="bk ${x.done?'ok':'bad'}" style="margin:8px 0"><div class="bt"><b style="font-size:18px;margin:0">🏭 ${R(x.amt)}</b><span style="font-size:13px;color:${x.done?'#16a34a':'#dc2626'};font-weight:700">${x.done?'✅ DONE':'Payment બાકી'}</span></div><div class="bs">માલ આવ્યો: ${fmt(x.date)}${x.done&&x.doneDate?' · Payment થયું: '+fmt(x.doneDate):''}</div>${x.done?'':`<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span style="font-size:13px;color:var(--mu)">Payment તારીખ:</span><input type="date" data-pupay="${x.id}" value="${x.pay}" style="flex:1;padding:8px;font-size:15px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)"></div>`}<div class="ba">${x.done?`<button class="jm" data-puundo="${x.id}">↩ પાછું બાકી</button>`:`<button class="jm" data-pudone2="${x.id}">✅ Payment DONE</button>`}<button class="sm" data-pudel="${x.id}">✕</button></div></div>`;
- app.innerHTML=`<button class="back" onclick="location.hash='a'">← પાછળ</button><h1>🏭 Purchase</h1>`+
+ app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><button class="back" onclick="location.hash='a'">← પાછળ</button><button onclick="location.hash='rp'" style="padding:8px 12px;font-size:14px;font-weight:700;border:1px solid #b45309;border-radius:10px;background:var(--card);color:#b45309;cursor:pointer">🔄 Replacement</button></div><h1>🏭 Purchase</h1>`+
  `<div class="dc" style="margin:8px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>મહિના પ્રમાણે Purchase</b><input type="month" id="pu_month" value="${mo}" style="padding:8px;font-size:15px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><div class="dc" data-pugst="1" style="cursor:pointer"><small>કુલ Purchase ▾</small><b style="font-size:17px">${R(mon.reduce((t,x)=>t+x.amt,0))}</b><small>${mon.length} એન્ટ્રી · click કરો</small></div><div class="dc"><small>Payment બાકી</small><b style="font-size:17px;color:#dc2626">${R(mon.filter(x=>!x.done).reduce((t,x)=>t+x.amt,0))}</b></div></div>${cur.puGst?`<div class="dc" style="margin-top:8px;border-color:#b45309"><small>Without GST Purchase (કુલ માંથી -5%)</small><b style="font-size:20px;color:#b45309">${R(mon.reduce((t,x)=>t+x.amt,0)*0.95)}</b><small>GST 5%: ${R(mon.reduce((t,x)=>t+x.amt,0)*0.05)}</small></div>`:''}</div>`+
  `<div style="border:2px solid #b45309;border-radius:14px;padding:12px;margin:10px 0;background:var(--card)"><div style="font-weight:700;font-size:16px">➕ Purchase ઉમેરો</div><label style="display:block;font-size:13px;color:var(--mu);margin-top:8px">માલ આવ્યા ની તારીખ</label><input id="pu_d" type="date" value="${today()}" style="${f}"><label style="display:block;font-size:13px;color:var(--mu);margin-top:8px">રકમ</label><input id="pu_a" type="number" inputmode="decimal" placeholder="રકમ, જેમ કે 200000" style="${f}"><label style="display:block;font-size:13px;color:var(--mu);margin-top:8px">Payment તારીખ (automatic, click કરીને બદલી શકો)</label><input id="pu_p" type="date" value="${puDue(today())}" style="${f}"><div id="pu_e" style="color:#dc2626;font-size:13px;min-height:16px;margin-top:6px"></div><button id="pu_add" style="padding:12px 18px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#16a34a;color:#fff;cursor:pointer">✅ ઉમેરો</button></div>`+
  bankCalHtml(mo)+`<h2>Payment બાકી (${pend.length}) · ${R(pend.reduce((t,x)=>t+x.amt,0))}</h2>`+(pend.length?pend.map(box).join(''):'<div class="row">કોઈ payment બાકી નથી 🎉</div>')+
@@ -354,6 +354,57 @@ function purchasePage(){
   const del=e.target.closest('[data-pudel]');if(del){if(del.dataset.arm){binPush('pu',del.dataset.pudel,S.pu[del.dataset.pudel]);delete S.pu[del.dataset.pudel];save();purchasePage()}else{del.dataset.arm=1;del.textContent='પાક્કું?'}return}};
  q('pu_add').onclick=()=>{const d=q('pu_d').value||today(),a=N(q('pu_a').value),pay=q('pu_p').value||puDue(d);if(!a){q('pu_e').textContent='રકમ લખો';return}const id='p'+Date.now()+Math.random().toString(36).slice(2,6);S.pu[id]={id,date:d,amt:a,pay,done:false};cur.puMonth=d.slice(0,7);save();purchasePage()};
 }
+const RP_BAKERY=['Real Khari','Methi Khari','Masala Khari','Jeera Butter Khari','Premium Rusk (54 Pkts)','Premium Rusk','Tutti Frutti Rusk','Milk Rusk','Jira Salty Rusk','Cake Rusk Tutti-Frutti','Farali Cookies','Vanilla Cream Roll','Chocolate Cream Roll','Strawberry Cream Roll','Carnival Cookies','Nankhatai','Pure Ghee Nankhatai (Whole Wheat)','Whole Wheat Nankhatai','Whole Wheat','Chocolate chips','Pista Badam'];
+const RP_NAMKEEN=['Chana Dal','Indori Mix','Khath Mith','Bhavnagari Ganthiya','Makai Chiwda','Punjabi Tadka','Boondi Masala','Boondi Plain','Surti Mix','Tikha Mitha Mix','Navratan Tikha Mix','Ratlami Sev','Bikaneri Sev','Moong Mogar','Singbhujiya Bikaneri','Aaloo Bhujiya','Nadiyadi Mix','Papdi Ganthiya','Masala Papdi','Soya Stick','Papad Chawana','Salted Peanuts','Bhel Mix','Masala Peanuts','Pauva Chiwda','Soya Chips','Masala Sev Mamara','Sada Sev Mamara','Chan Jor Garam','Classic Sev','Farali Chiwda Tikha','Farali Chiwda Mitha','Urad Papad','Champakli Ganthiya','Usal Ganthiya','Kela Wafer Farali','Farali Wafer','Tasty Salty','Masala Punch','OG Style Salt & Pepper','OG Style Chilli Chataka','OG Himalayan Pink Salt','American Cream & Onion','Papatato Spanish Tomato','Papatato African Peri Peri','Masala Hit','Tomato Twist','Pani Puri Masala','Peri Peri Masala','Wheelers Masala','Penne Masala','Yum Noodles','Tomato Ring','Masala Ring','Cheese Ring','Cheesy Curls','Masala Cup','Ponga','Tomato Cup','Pani Puri Cup','Mr.Ponga','Peanut Chikki','Peanut Butter Chikki'];
+const rpCols=t=>t==='bakery'?['Rs.5','Rs.10/20/30','200 Gm','400 Gm']:['Rs.5','Rs.10','200 Gm','400 Gm'];
+const rpTotal=x=>Object.values(x.items||{}).reduce((t,o)=>t+Object.values(o).reduce((a,v)=>a+N(v),0),0);
+function replacementPage(){
+ app.oninput=app.onchange=app.onclick=null;
+ const tab=cur.rpTab||'bakery',ed=cur.rpEdit&&S.rp[cur.rpEdit]?S.rp[cur.rpEdit]:null;
+ const all=Object.values(S.rp||{}).sort((a,b)=>a.date<b.date?1:-1);
+ const baki=all.filter(x=>!x.done),done=all.filter(x=>x.done);
+ const sel=cur.rpSel||(cur.rpSel={});
+ const prods=tab==='bakery'?RP_BAKERY:RP_NAMKEEN,cols=rpCols(tab);
+ const f='width:100%;padding:11px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);margin-top:4px';
+ const itemsHtml=x=>Object.entries(x.items||{}).map(([n,o])=>Object.entries(o).filter(([,v])=>N(v)).map(([c,v])=>`<div style="font-size:13px;color:var(--mu)">${esc(n)} · ${esc(c)} : <b style="color:var(--tx)">${v}</b></div>`).join('')).join('');
+ const box=x=>`<div class="bk ${x.done?'ok':'bad'}" style="margin:8px 0"><div class="bt"><b style="font-size:16px;margin:0">${x.type==='bakery'?'🥐 Bakery':'🥨 Namkeen'} · ${fmt(x.date)}</b><span style="font-size:13px;color:${x.done?'#16a34a':'#dc2626'};font-weight:700">${x.done?'✅ Cheque Mali Gayo':'⏳ Cheque Baki'}</span></div><div class="bs">Total Articles: <b>${rpTotal(x)}</b>${x.vehicle?' · 🚚 '+esc(x.vehicle):''}${x.driver?' · '+esc(x.driver):''}</div>${itemsHtml(x)}${x.photo?`<img data-rpview="${x.id}" src="${x.photo}" style="width:110px;height:110px;object-fit:cover;border-radius:10px;margin-top:8px;cursor:pointer;border:1px solid var(--bd)">`:''}<div class="ba" style="flex-wrap:wrap">${x.done?'':`<label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700"><input type="checkbox" data-rpsel="${x.id}" ${sel[x.id]?'checked':''} style="width:22px;height:22px"> Cheque ma pasand karo</label>`}<button class="sm" data-rpedit="${x.id}">✏️ Edit</button>${x.photo?`<button class="sm" data-rpphotodel="${x.id}">🗑 Photo Delete</button>`:''}<button class="sm" data-rpdel="${x.id}">✕</button></div></div>`;
+ app.innerHTML=`<button class="back" onclick="location.hash='pu'">← પાછળ</button><h1>🔄 Replacement</h1>`+
+ `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><div class="dc"><small>⏳ Cheque Baki</small><b style="font-size:18px;color:#dc2626">${baki.length} entry</b><small>${baki.reduce((t,x)=>t+rpTotal(x),0)} articles</small></div><div class="dc"><small>✅ Cheque Mali Gayo</small><b style="font-size:18px;color:#16a34a">${done.length} entry</b><small>${done.reduce((t,x)=>t+rpTotal(x),0)} articles</small></div></div>`+
+ (Object.keys(sel).filter(k=>sel[k]&&S.rp[k]&&!S.rp[k].done).length?`<button data-rpdone="1" style="width:100%;padding:14px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#16a34a;color:#fff;cursor:pointer;margin:6px 0">✅ Pasand kareli ${Object.keys(sel).filter(k=>sel[k]&&S.rp[k]&&!S.rp[k].done).length} entry no Cheque Mali Gayo</button>`:'')+
+ `<div style="border:2px solid #b45309;border-radius:14px;padding:12px;margin:10px 0;background:var(--card)"><div style="font-weight:700;font-size:16px">${ed?'✏️ Replacement Edit':'➕ Navu Replacement'}</div>`+
+ `<div style="display:flex;gap:8px;margin-top:10px"><button data-rptab="bakery" style="flex:1;padding:11px;font-size:15px;font-weight:700;border-radius:10px;cursor:pointer;border:1px solid #b45309;background:${tab==='bakery'?'#b45309':'var(--card)'};color:${tab==='bakery'?'#fff':'#b45309'}">🥐 Bakery</button><button data-rptab="namkeen" style="flex:1;padding:11px;font-size:15px;font-weight:700;border-radius:10px;cursor:pointer;border:1px solid #b45309;background:${tab==='namkeen'?'#b45309':'var(--card)'};color:${tab==='namkeen'?'#fff':'#b45309'}">🥨 Namkeen</button></div>`+
+ `<label style="display:block;font-size:13px;color:var(--mu);margin-top:10px">Tarikh</label><input id="rp_d" type="date" value="${ed?ed.date:today()}" style="${f}">`+
+ `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label style="display:block;font-size:13px;color:var(--mu);margin-top:8px">Vehicle Number</label><input id="rp_v" value="${ed?esc(ed.vehicle||''):''}" placeholder="GJ 18 ..." style="${f}"></div><div><label style="display:block;font-size:13px;color:var(--mu);margin-top:8px">Driver nu naam</label><input id="rp_dr" value="${ed?esc(ed.driver||''):''}" style="${f}"></div></div>`+
+ `<div style="margin-top:12px;font-size:13px;color:var(--mu)">Je product moklo cho ema j sankhya lakho</div>`+
+ prods.map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><b style="font-size:14px">${esc(n)}</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px">${cols.map(c=>`<label style="font-size:11px;color:var(--mu)">${c}<input type="number" inputmode="numeric" min="0" data-rpqty="${esc(n)}|${esc(c)}" value="${ed&&ed.items&&ed.items[n]&&ed.items[n][c]?ed.items[n][c]:''}" style="width:100%;padding:9px;font-size:15px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);margin-top:2px"></label>`).join('')}</div></div>`).join('')+
+ `<label style="display:block;margin-top:12px;padding:12px;text-align:center;font-size:15px;font-weight:700;border:1px dashed #b45309;border-radius:10px;color:#b45309;cursor:pointer">📎 Photo Umro (form no photo)<input id="rp_photo" type="file" accept="image/*" style="display:none"></label>`+
+ `<img id="rp_prev" src="${cur.rpPhoto||(ed&&ed.photo)||''}" style="width:130px;height:130px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid var(--bd);display:${cur.rpPhoto||(ed&&ed.photo)?'block':'none'}">`+
+ `<div id="rp_e" style="color:#dc2626;font-size:13px;min-height:16px;margin-top:6px"></div>`+
+ `<button id="rp_save" style="padding:12px 18px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#16a34a;color:#fff;cursor:pointer">${ed?'💾 Feraar Save Karo':'✅ Save Karo'}</button>${ed?` <button data-rpcancel="1" class="sm">Rad Karo</button>`:''}</div>`+
+ `<h2>⏳ Cheque Baki (${baki.length})</h2>`+(baki.length?baki.map(box).join(''):'<div class="row">Koi cheque baki nathi 🎉</div>')+
+ `<button data-rphist="1" style="width:100%;padding:13px;font-size:16px;font-weight:700;border:1px solid #16a34a;border-radius:12px;background:var(--card);color:#16a34a;cursor:pointer;margin:14px 0 8px">✅ Cheque Mali Gayo History (${done.length}) ${cur.rpHist?'▴':'▾'}</button>`+
+ (cur.rpHist?(done.length?done.map(box).join(''):'<div class="row">History nathi</div>'):'')+
+ (cur.rpView&&S.rp[cur.rpView]&&S.rp[cur.rpView].photo?`<div data-rpclose="1" style="position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;display:flex;align-items:center;justify-content:center;padding:14px"><img src="${S.rp[cur.rpView].photo}" style="max-width:100%;max-height:100%;border-radius:10px"></div>`:'');
+ app.onchange=e=>{const t=e.target;
+  if(t.dataset.rpsel){sel[t.dataset.rpsel]=t.checked;replacementPage();return}
+  if(t.id==='rp_photo'&&t.files&&t.files[0]){const file=t.files[0],img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const mx=1000,sc=Math.min(1,mx/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cur.rpPhoto=cv.toDataURL('image/jpeg',0.7);URL.revokeObjectURL(url);const pv=q('rp_prev');if(pv){pv.src=cur.rpPhoto;pv.style.display='block'}};img.src=url;return}};
+ app.onclick=e=>{
+  if(e.target.closest('[data-rpclose]')){cur.rpView='';replacementPage();return}
+  const vw=e.target.closest('[data-rpview]');if(vw){cur.rpView=vw.dataset.rpview;replacementPage();return}
+  const tb=e.target.closest('[data-rptab]');if(tb){cur.rpTab=tb.dataset.rptab;replacementPage();return}
+  if(e.target.closest('[data-rphist]')){cur.rpHist=!cur.rpHist;replacementPage();return}
+  if(e.target.closest('[data-rpcancel]')){cur.rpEdit='';cur.rpPhoto='';replacementPage();return}
+  if(e.target.closest('[data-rpdone]')){Object.keys(sel).forEach(k=>{if(sel[k]&&S.rp[k])S.rp[k].done=true});cur.rpSel={};save();replacementPage();return}
+  const edb=e.target.closest('[data-rpedit]');if(edb){const x=S.rp[edb.dataset.rpedit];cur.rpEdit=edb.dataset.rpedit;cur.rpTab=x?x.type:'bakery';cur.rpPhoto='';replacementPage();window.scrollTo(0,0);return}
+  const pd=e.target.closest('[data-rpphotodel]');if(pd){if(pd.dataset.arm){const x=S.rp[pd.dataset.rpphotodel];if(x){x.photo='';save()}replacementPage()}else{pd.dataset.arm=1;pd.textContent='🗑 Pakku Photo Delete?'}return}
+  const del=e.target.closest('[data-rpdel]');if(del){if(del.dataset.arm){delete S.rp[del.dataset.rpdel];save();replacementPage()}else{del.dataset.arm=1;del.textContent='Pakku?'}return}};
+ q('rp_save').onclick=()=>{const items={};let tot=0;document.querySelectorAll('[data-rpqty]').forEach(inp=>{const v=N(inp.value);if(v){const [n,c]=inp.dataset.rpqty.split('|');items[n]=items[n]||{};items[n][c]=v;tot+=v}});
+  if(!tot){q('rp_e').textContent='Koi product ni sankhya lakho';return}
+  const rec={date:q('rp_d').value||today(),type:tab,vehicle:q('rp_v').value.trim(),driver:q('rp_dr').value.trim(),items,photo:cur.rpPhoto||(ed?ed.photo||'':'')};
+  if(ed){Object.assign(ed,rec)}else{const id='rp'+Date.now()+Math.random().toString(36).slice(2,6);S.rp[id]={id,done:false,...rec}}
+  cur.rpEdit='';cur.rpPhoto='';save();replacementPage()};
+}
+
 function bankPage(){
  app.oninput=app.onchange=app.onclick=null;
  const dr=cur.bnDraft||(cur.bnDraft={c:Array(6).fill(''),date:today()}),ed=cur.bnEdit;
@@ -806,7 +857,7 @@ function ownerPanel(){
   else if(ds.dl!==undefined){if(ds.arm){delSm(+ds.dl);ownerPanel()}else{ds.arm=1;t.textContent='પાક્કું? ડેટા પણ જશે'}}
   else if(t.id==='op')setPin('o',0,ownerPanel)};
 }
-function route(){rmCalc();const h=location.hash.slice(1),m=/^([shv])(\d+)$/.exec(h);if(m&&S.names[+m[2]]!==undefined&&!S.gone[+m[2]]){const i=+m[2],c=m[1];if(c==='v')gate('v',i,()=>hist(i,true));else gate('h',i,()=>c==='s'?page(i):hist(i,false))}else if(['b','bh','pu','fx','vx','rb','lv'].includes(h)){if(own||ADM()){({b:bankPage,bh:bankHist,pu:purchasePage,fx:()=>expPage('fuel'),vx:()=>expPage('veh'),rb:binPage,lv:leavePage}[h])()}else location.hash='a'}else if(h==='o')ownerGate();else if(h==='a')adminGate();else home();window.scrollTo(0,0)}
+function route(){rmCalc();const h=location.hash.slice(1),m=/^([shv])(\d+)$/.exec(h);if(m&&S.names[+m[2]]!==undefined&&!S.gone[+m[2]]){const i=+m[2],c=m[1];if(c==='v')gate('v',i,()=>hist(i,true));else gate('h',i,()=>c==='s'?page(i):hist(i,false))}else if(['b','bh','pu','rp','fx','vx','rb','lv'].includes(h)){if(own||ADM()){({b:bankPage,bh:bankHist,pu:purchasePage,rp:replacementPage,fx:()=>expPage('fuel'),vx:()=>expPage('veh'),rb:binPage,lv:leavePage}[h])()}else location.hash='a'}else if(h==='o')ownerGate();else if(h==='a')adminGate();else home();window.scrollTo(0,0)}
 async function diag(){
  const t=async u=>{try{await Promise.race([fetch(u,{mode:'no-cors',cache:'no-store'}),new Promise((_,r)=>setTimeout(r,5000))]);return 'OK'}catch(e){return 'બંધ/ધીમું'}};
  const [a,b]=await Promise.all([t('https://firestore.googleapis.com/'),t('https://www.gstatic.com/generate_204')]);
