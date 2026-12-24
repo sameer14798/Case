@@ -57,7 +57,7 @@ let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સે�
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
 const DEF_ROUTES=['CTM','ESTATE','METRO','UNITED SCHOOL','MADHAV HOMES','SURYAM','RTO','VASTRAL RING ROAD','NEW MANINAGAR','RABARI COLONY 02','AAGMAN','ARBUDANAGAR','ODHAV GIDC','ODHAV ROAD','RADHE CHEMBER','TANMAN','VIDHYANAGAR','ADINATHNAGAR','RABARI COLONY 01','RAJENDRA PARK','RING ROAD','SILVER CITY','SUMINPARK','SURELIYA 1','SURELIYA 2'];
 S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.ck=S.ck||{};S.ex=S.ex||{};S.rb=S.rb||{};S.lv=S.lv||{};S.pu=S.pu||{};S.rm=S.rm||{};S.rp=S.rp||{};S.gone=S.gone||{};S.admDev=Array.isArray(S.admDev)?S.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'યૂઝર 1':x.label==='પપ્પાનો ફોન'?'યૂઝર 2':x.label})):[];if(!S.routes||!S.routes.length)S.routes=DEF_ROUTES.slice();
-const VER='v39-24dec-replacement-compact';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const VER='v40-24dec-paid-auto-clean';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
 const LS={h:{},bk:{},cp:{},bn:{},ck:{},ex:{},rb:{},lv:{},pu:{},rm:{},rp:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
 const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0,routes:o.routes||[],admDev:Array.isArray(o.admDev)?o.admDev:[],admRec:o.admRec||'',admRecAt:o.admRecAt||0});
@@ -656,6 +656,7 @@ function binLabel(t,r){
  if(t==='ex')return `${r.type==='fuel'?'⛽ Fuel':'🔧 Vehicle'} ખર્ચ · ${S.names[r.i]||''} · ${fmt(r.date)} · ${R(r.amt||0)}`;
  return t;
 }
+function autoCleanPaid(){if(!synced)return;const lim=new Date();lim.setDate(lim.getDate()-15);const limS=lim.getFullYear()+'-'+String(lim.getMonth()+1).padStart(2,'0')+'-'+String(lim.getDate()).padStart(2,'0');let n=0;Object.keys(S.bk||{}).forEach(k=>{const b=S.bk[k];if(b&&b.paid&&b.pd&&b.pd<limS){binPush('bk',k,b);delete S.bk[k];n++}});if(n)save()}
 function binPush(t,key,rec,extra){if(!rec)return;const id='r'+Date.now()+Math.random().toString(36).slice(2,5);S.rb[id]={id,type:t,key,rec:JSON.parse(JSON.stringify(rec)),extra:extra?JSON.parse(JSON.stringify(extra)):null,ts:Date.now(),label:binLabel(t,rec)}}
 function binRestore(id){const r=S.rb[id];if(!r)return;
  if(r.type==='h'){S.h[r.key]=r.rec;((r.extra&&r.extra.bk)||[]).forEach(b=>{S.bk[b.id]=b});((r.extra&&r.extra.ck)||[]).forEach(c=>{S.ck[c.id]=c})}
@@ -858,7 +859,7 @@ function ownerPanel(){
   else if(ds.dl!==undefined){if(ds.arm){delSm(+ds.dl);ownerPanel()}else{ds.arm=1;t.textContent='પાક્કું? ડેટા પણ જશે'}}
   else if(t.id==='op')setPin('o',0,ownerPanel)};
 }
-function route(){rmCalc();const h=location.hash.slice(1),m=/^([shv])(\d+)$/.exec(h);if(m&&S.names[+m[2]]!==undefined&&!S.gone[+m[2]]){const i=+m[2],c=m[1];if(c==='v')gate('v',i,()=>hist(i,true));else gate('h',i,()=>c==='s'?page(i):hist(i,false))}else if(['b','bh','pu','rp','fx','vx','rb','lv'].includes(h)){if(own||ADM()){({b:bankPage,bh:bankHist,pu:purchasePage,rp:replacementPage,fx:()=>expPage('fuel'),vx:()=>expPage('veh'),rb:binPage,lv:leavePage}[h])()}else location.hash='a'}else if(h==='o')ownerGate();else if(h==='a')adminGate();else home();window.scrollTo(0,0)}
+function route(){autoCleanPaid();rmCalc();const h=location.hash.slice(1),m=/^([shv])(\d+)$/.exec(h);if(m&&S.names[+m[2]]!==undefined&&!S.gone[+m[2]]){const i=+m[2],c=m[1];if(c==='v')gate('v',i,()=>hist(i,true));else gate('h',i,()=>c==='s'?page(i):hist(i,false))}else if(['b','bh','pu','rp','fx','vx','rb','lv'].includes(h)){if(own||ADM()){({b:bankPage,bh:bankHist,pu:purchasePage,rp:replacementPage,fx:()=>expPage('fuel'),vx:()=>expPage('veh'),rb:binPage,lv:leavePage}[h])()}else location.hash='a'}else if(h==='o')ownerGate();else if(h==='a')adminGate();else home();window.scrollTo(0,0)}
 async function diag(){
  const t=async u=>{try{await Promise.race([fetch(u,{mode:'no-cors',cache:'no-store'}),new Promise((_,r)=>setTimeout(r,5000))]);return 'OK'}catch(e){return 'બંધ/ધીમું'}};
  const [a,b]=await Promise.all([t('https://firestore.googleapis.com/'),t('https://www.gstatic.com/generate_204')]);
