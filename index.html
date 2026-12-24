@@ -57,10 +57,10 @@ let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સે�
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
 const DEF_ROUTES=['CTM','ESTATE','METRO','UNITED SCHOOL','MADHAV HOMES','SURYAM','RTO','VASTRAL RING ROAD','NEW MANINAGAR','RABARI COLONY 02','AAGMAN','ARBUDANAGAR','ODHAV GIDC','ODHAV ROAD','RADHE CHEMBER','TANMAN','VIDHYANAGAR','ADINATHNAGAR','RABARI COLONY 01','RAJENDRA PARK','RING ROAD','SILVER CITY','SUMINPARK','SURELIYA 1','SURELIYA 2'];
 S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.ck=S.ck||{};S.ex=S.ex||{};S.rb=S.rb||{};S.lv=S.lv||{};S.gone=S.gone||{};S.admDev=Array.isArray(S.admDev)?S.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'યૂઝર 1':x.label==='પપ્પાનો ફોન'?'યૂઝર 2':x.label})):[];if(!S.routes||!S.routes.length)S.routes=DEF_ROUTES.slice();
-const VER='v21-24dec-user12-auto-logout';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const VER='v23-24dec-hisab-admin-fingerprint';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
 const LS={h:{},bk:{},cp:{},bn:{},ck:{},ex:{},rb:{},lv:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
-const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0,routes:o.routes||[],admDev:Array.isArray(o.admDev)?o.admDev:[]});
+const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0,routes:o.routes||[],admDev:Array.isArray(o.admDev)?o.admDev:[],admRec:o.admRec||'',admRecAt:o.admRecAt||0});
 const lsave=()=>{try{localStorage.setItem('cc2',JSON.stringify(S))}catch(e){}};
 const save=()=>{if(!synced)dirty=true;lsave();push()};
 function push(){
@@ -73,7 +73,7 @@ function push(){
  }catch(e){}
 }
 function refresh(){const h=location.hash.slice(1);if(!h||h==='a'||h==='bh'||h==='fx'||h==='vx'||h==='rb'||h==='lv'||/^[hv]\d+$/.test(h))route()}
-function applyCfgData(m){if(m.names&&m.names.length)S.names=m.names;S.pin=m.pin||{};S.vpin=m.vpin||{};S.owner=m.owner||undefined;S.gone=m.gone||{};if(m.bkm)S.bkm=1;if(m.routes&&m.routes.length)S.routes=m.routes;if(Array.isArray(m.admDev))S.admDev=m.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'યૂઝર 1':x.label==='પપ્પાનો ફોન'?'યૂઝર 2':x.label}))}
+function applyCfgData(m){if(m.names&&m.names.length)S.names=m.names;S.pin=m.pin||{};S.vpin=m.vpin||{};S.owner=m.owner||undefined;S.gone=m.gone||{};if(m.bkm)S.bkm=1;if(m.routes&&m.routes.length)S.routes=m.routes;if(Array.isArray(m.admDev))S.admDev=m.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'યૂઝર 1':x.label==='પપ્પાનો ફોન'?'યૂઝર 2':x.label}));S.admRec=m.admRec||'';S.admRecAt=m.admRecAt||0}
 async function connect(){
  let db=FBDB;
  if(!db){ST='📴 ફક્ત આ મોબાઇલમાં સેવ થાય છે';refresh();return}
@@ -227,7 +227,7 @@ function dash(){
  return h+'<div style="height:10px"></div>';
 }
 function doBackup(){
- const o={app:'umiya-cash',v:1,at:new Date().toISOString(),names:S.names,pin:S.pin,vpin:S.vpin,gone:S.gone,h:S.h,bk:S.bk,cp:S.cp,bn:S.bn,ck:S.ck,ex:S.ex,rb:S.rb,lv:S.lv,routes:S.routes,admDev:S.admDev||[]};
+ const o={app:'umiya-cash',v:1,at:new Date().toISOString(),names:S.names,pin:S.pin,vpin:S.vpin,gone:S.gone,h:S.h,bk:S.bk,cp:S.cp,bn:S.bn,ck:S.ck,ex:S.ex,rb:S.rb,lv:S.lv,routes:S.routes,admDev:S.admDev||[],admRec:S.admRec||'',admRecAt:S.admRecAt||0};
  const nm='umiya-backup-'+today()+'.json';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();
  try{localStorage.setItem('cc_lastbk',today())}catch(e){}
@@ -240,7 +240,7 @@ function onRestoreFile(e){
   let o;try{o=JSON.parse(t)}catch(x){o=null}
   if(!o||o.app!=='umiya-cash'||!o.h||!o.bk||!o.names){q('bkmsg').innerHTML='<span style="color:#dc2626">⚠️ આ સાચી Backup ફાઇલ નથી</span>';return}
   q('bkmsg').innerHTML=`<div class="bk bad">📤 ફાઇલમાં: ${Object.keys(o.h).length} હિસાબ એન્ટ્રી, ${Object.keys(o.bk).length} બાકી એન્ટ્રી, ${o.names.length} સેલ્સમેન.<br><b>હાલનો બધો ડેટા આ ફાઇલથી બદલાઈ જશે.</b><div class="ba" style="margin-top:8px"><button class="jm" id="rok">✅ હા, રીસ્ટોર કરો</button><button class="sm" id="rno">રદ કરો</button></div></div>`;
-  q('rok').onclick=()=>{S.names=o.names;S.pin=o.pin||{};S.vpin=o.vpin||{};S.gone=o.gone||{};S.h=o.h;S.bk=o.bk;S.cp=o.cp||{};S.bn=o.bn||{};S.ck=o.ck||{};S.ex=o.ex||{};S.rb=o.rb||{};S.lv=o.lv||{};S.bkm=1;if(o.routes&&o.routes.length)S.routes=o.routes.slice();if(Array.isArray(o.admDev))S.admDev=o.admDev;Object.values(S.bk).forEach(b=>{if(b.route&&!S.routes.includes(b.route))S.routes.push(b.route)});save();adminHome();q('bkmsg').innerHTML='<span style="color:#16a34a;font-weight:700">✅ રીસ્ટોર થઈ ગયું</span>'};
+  q('rok').onclick=()=>{S.names=o.names;S.pin=o.pin||{};S.vpin=o.vpin||{};S.gone=o.gone||{};S.h=o.h;S.bk=o.bk;S.cp=o.cp||{};S.bn=o.bn||{};S.ck=o.ck||{};S.ex=o.ex||{};S.rb=o.rb||{};S.lv=o.lv||{};S.bkm=1;if(o.routes&&o.routes.length)S.routes=o.routes.slice();if(Array.isArray(o.admDev))S.admDev=o.admDev;if(o.admRec!==undefined){S.admRec=o.admRec||'';S.admRecAt=o.admRecAt||0}Object.values(S.bk).forEach(b=>{if(b.route&&!S.routes.includes(b.route))S.routes.push(b.route)});save();adminHome();q('bkmsg').innerHTML='<span style="color:#16a34a;font-weight:700">✅ રીસ્ટોર થઈ ગયું</span>'};
   q('rno').onclick=()=>{q('bkmsg').innerHTML='';q('rf').value=''};
  });
 }
@@ -638,7 +638,17 @@ function setPin(kind,i,done,msg){
 }
 function gate(kind,i,then){
  const st=kind==='v'?S.vpin:S.pin,un=kind==='v'?unv:unl;
+ if(kind==='h'&&own){un[i]=1;return then()}
  if(un[i])return then();
+ if(kind==='h'&&typeof admCurrentDev==='function'&&admCurrentDev()){
+  const dev=admCurrentDev();
+  const show=m=>{
+   app.oninput=app.onchange=app.onclick=null;
+   app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button><h1>${esc(S.names[i])} નો હિસાબ PIN</h1><button class="big" id="his_fp" style="text-align:center;padding:18px;font-size:18px;color:var(--ac)">👆 ${esc(dev.label)} Fingerprint thi kholo</button><div style="text-align:center;color:var(--mu);margin:10px">athva salesman PIN nakho</div><input class="pin" id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div class="err" id="his_err">${esc(m||'')}</div>`;
+   q('his_fp').onclick=async()=>{const b=q('his_fp');b.disabled=true;b.textContent='👆 Fingerprint muko…';try{await admVerifyFp(dev);admLogin(()=>{un[i]=1;then()})}catch(e){b.disabled=false;b.textContent='👆 '+dev.label+' Fingerprint thi kholo';q('his_err').textContent='Fingerprint thayu nahi. Fari try karo athva PIN nakho.'}};
+   const pin=q('pn');pin.oninput=()=>{pin.value=pin.value.replace(/\D/g,'');if(pin.value.length===4){if(st[i]&&hs(pin.value)===st[i]){un[i]=1;then()}else show('ખોટો PIN')}};
+  };show();return;
+ }
  if(!st[i])return setPin(kind,i,()=>{un[i]=1;then()});
  const t=m=>askPin(S.names[i]+(kind==='v'?' (વ્યૂ)':'')+' નો PIN',p=>hs(p)===st[i]?(un[i]=1,then()):t('ખોટો PIN'),m);t();
 }
@@ -671,23 +681,42 @@ async function admVerifyFp(dev){
  const cred=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:b64uDec(dev.cred)}],userVerification:'required',timeout:60000}});
  if(!cred||b64u(cred.rawId)!==dev.cred)throw new Error('Fingerprint match thayu nahi');
 }
+
+const admRecLink=`<div style="text-align:right;margin-top:14px"><button class="sm" id="adm_rec_link" style="font-size:13px;color:var(--mu);text-decoration:underline">રિકવરી કોડ</button></div>`;
+async function admRecHash(code){const data=new TextEncoder().encode('umiya-recovery:'+String(code).replace(/\D/g,''));const buf=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function admMakeRecovery(){const n=crypto.getRandomValues(new Uint32Array(3));const code=[...n].map(x=>String(x%10000).padStart(4,'0')).join('-');S.admRec=await admRecHash(code);S.admRecAt=Date.now();save();return code}
+function admRecoveryScreen(done,msg){
+ app.oninput=app.onchange=app.onclick=null;
+ app.innerHTML=`<button class="back" id="adm_rec_back">← પાછળ</button><h1>🔑 રિકવરી કોડ</h1><p style="color:var(--mu)">Banne manjur phone ma problem hoy tyare j aa vapro. Sacho code nakhso to juna banne phone bandh thai jashe ane aa phone ma navu fingerprint setup thase. Code ek j var chalse.</p>${S.admRec?'':'<div class="bk bad"><b>Recovery code haju banavyo nathi.</b><div class="bs" style="margin-top:6px">Pela manjur phone mathi Admin kholi, Malik / PIN Reset ma recovery code banavo.</div></div>'}<input class="pin" id="rec_pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Admin PIN" style="margin-bottom:10px"><input id="rec_code" inputmode="numeric" autocomplete="off" placeholder="1234-5678-9012" style="width:100%;padding:14px;font-size:20px;text-align:center;letter-spacing:2px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)"><button class="big" id="adm_rec_go" style="text-align:center;padding:16px;font-size:17px;color:var(--ac);margin-top:12px">Recovery karo</button><div class="err" id="adm_err">${esc(msg||'')}</div>`;
+ q('adm_rec_back').onclick=()=>adminAuth(done);
+ q('adm_rec_go').onclick=async()=>{
+  let lock={n:0,until:0};try{lock=JSON.parse(localStorage.getItem('cc_rec_lock')||'{"n":0,"until":0}')}catch(e){}
+  if(lock.until>Date.now()){q('adm_err').textContent='Vadhu khota try thaya che. Thodi var pachhi fari try karo.';return}
+  const pin=q('rec_pin').value,code=q('rec_code').value.replace(/\D/g,'');
+  const ok=S.admRec&&hs(pin)===S.owner&&code.length===12&&(await admRecHash(code))===S.admRec;
+  if(!ok){lock.n=(lock.n||0)+1;if(lock.n>=5){lock.until=Date.now()+10*60*1000;lock.n=0}try{localStorage.setItem('cc_rec_lock',JSON.stringify(lock))}catch(e){}q('adm_err').textContent='PIN athva recovery code khoto che';return}
+  try{localStorage.removeItem('cc_rec_lock')}catch(e){}
+  S.admDev=[];S.admRec='';S.admRecAt=0;save();adminAuth(done,'Recovery thai gayu. Have aa phone ma navu fingerprint setup karo, pachhi navo recovery code banavo.');
+ };
+}
+function admBindRecLink(done){const b=q('adm_rec_link');if(b)b.onclick=()=>admRecoveryScreen(done)}
 function adminAuth(done,msg){
  if(own)return done();
  if(!S.owner)return setPin('o',0,()=>adminAuth(done));
  app.oninput=app.onchange=app.onclick=null;
  const dev=admCurrentDev(),devs=admDevices();
  if(!dev&&devs.length>=2){
-  app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button><h1>🔐 એડમિન લૉગિન</h1><div class="bk bad"><b>Aa phone Admin mate manjur nathi.</b><div class="bs" style="margin-top:6px">Admin fakt manjur 2 phone ma j khulse. Navo phone umervo hoy to pela manjur phone mathi Admin kholi, Malik / PIN Reset ma juno phone kadho, pachhi aa phone ma fingerprint setup karo.</div></div>`;
+  app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button><h1>🔐 એડમિન લૉગિન</h1><div class="bk bad"><b>Aa phone Admin mate manjur nathi.</b><div class="bs" style="margin-top:6px">Admin fakt manjur 2 phone ma j khulse. Navo phone umervo hoy to pela manjur phone mathi Admin kholi, Malik / PIN Reset ma juno phone kadho, pachhi aa phone ma fingerprint setup karo.</div></div>`+admRecLink;admBindRecLink(done);
   return;
  }
  if(dev){
-  app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button><h1>🔐 એડમિન લૉગિન</h1><p style="color:var(--mu)">${esc(dev.label)} · Fingerprint thi Admin kholo, athva backup PIN nakho.</p><button class="big" id="adm_fp" style="text-align:center;padding:18px;font-size:18px;color:var(--ac)">👆 Fingerprint thi kholo</button><div style="text-align:center;color:var(--mu);margin:10px">athva PIN backup</div><input class="pin" id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div class="err" id="adm_err">${esc(msg||'')}</div>`;
+  app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button><h1>🔐 એડમિન લૉગિન</h1><p style="color:var(--mu)">${esc(dev.label)} · Fingerprint thi Admin kholo, athva backup PIN nakho.</p><button class="big" id="adm_fp" style="text-align:center;padding:18px;font-size:18px;color:var(--ac)">👆 Fingerprint thi kholo</button><div style="text-align:center;color:var(--mu);margin:10px">athva PIN backup</div><input class="pin" id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div class="err" id="adm_err">${esc(msg||'')}</div>`+admRecLink;admBindRecLink(done);
   q('adm_fp').onclick=async()=>{const b=q('adm_fp');b.disabled=true;b.textContent='👆 Fingerprint muko…';try{await admVerifyFp(dev);admLogin(done)}catch(e){b.disabled=false;b.textContent='👆 Fingerprint thi kholo';q('adm_err').textContent='Fingerprint thayu nahi. Fari try karo athva PIN nakho.'}};
   const pin=q('pn');pin.oninput=()=>{pin.value=pin.value.replace(/\D/g,'');if(pin.value.length===4){if(hs(pin.value)===S.owner){admLogin(done)}else adminAuth(done,'ખોટો PIN')}};
   return;
  }
  const used=devs.map(x=>x.label),labels=['યૂઝર 1','યૂઝર 2'].filter(x=>!used.includes(x));
- app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button><h1>🔐 એડમિન ફોન સેટઅપ</h1><p style="color:var(--mu)">Admin fakt 2 phone ma j khulse. Aa phone manjur karva pela Admin PIN nakho, pachhi aa phone na malik nu fingerprint muko. (${devs.length}/2 phone manjur)</p><select id="adm_label" style="width:100%;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);margin-bottom:10px">${labels.map(x=>`<option>${x}</option>`).join('')}</select><input class="pin" id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Admin PIN"><button class="big" id="adm_setup" style="text-align:center;padding:18px;font-size:18px;color:var(--ac);margin-top:12px">👆 Fingerprint setup karo</button><div class="err" id="adm_err">${esc(msg||'')}</div>`;
+ app.innerHTML=`<button class="back" onclick="location.hash=''">← પાછળ</button><h1>🔐 એડમિન ફોન સેટઅપ</h1><p style="color:var(--mu)">Admin fakt 2 phone ma j khulse. Aa phone manjur karva pela Admin PIN nakho, pachhi aa phone na malik nu fingerprint muko. (${devs.length}/2 phone manjur)</p><select id="adm_label" style="width:100%;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);margin-bottom:10px">${labels.map(x=>`<option>${x}</option>`).join('')}</select><input class="pin" id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Admin PIN"><button class="big" id="adm_setup" style="text-align:center;padding:18px;font-size:18px;color:var(--ac);margin-top:12px">👆 Fingerprint setup karo</button><div class="err" id="adm_err">${esc(msg||'')}</div>`+admRecLink;admBindRecLink(done);
  q('adm_setup').onclick=async()=>{const pin=q('pn').value;if(hs(pin)!==S.owner){q('adm_err').textContent='ખોટો PIN';return}const b=q('adm_setup');b.disabled=true;b.textContent='👆 Fingerprint muko…';try{await admRegisterFp(q('adm_label').value);admLogin(done)}catch(e){b.disabled=false;b.textContent='👆 Fingerprint setup karo';q('adm_err').textContent=(e&&e.message)||'Fingerprint setup thayu nahi. Fari try karo.'}};
 }
 function adminGate(){adminAuth(adminHome)}
@@ -695,9 +724,12 @@ function ownerGate(){adminAuth(ownerPanel)}
 function delSm(i){Object.keys(S.ck).forEach(k=>{if(S.ck[k].i===i)delete S.ck[k]});Object.keys(S.ex).forEach(k=>{if(S.ex[k].i===i)delete S.ex[k]});Object.keys(S.lv).forEach(k=>{if(S.lv[k].i===i)delete S.lv[k]});S.gone[i]=1;delete S.pin[i];delete S.vpin[i];Object.keys(S.h).forEach(k=>{if(S.h[k].i===i)delete S.h[k]});Object.keys(S.d).forEach(k=>{if(k.startsWith(i+'|'))delete S.d[k]});Object.keys(S.bk).forEach(k=>{if(S.bk[k].i===i)delete S.bk[k]});Object.keys(S.cp).forEach(k=>{if(k.startsWith(i+'|'))delete S.cp[k]});save()}
 function ownerPanel(){
  app.oninput=app.onchange=null;
+ const admRecHtml=`<h2>🔑 રિકવરી કોડ</h2><p style="color:var(--mu);font-size:13px">Banne phone ma problem thay tyare navo phone kholva mate. Code banavi ne diary ma lakhi rakho; code fari dekhase nahi. Navo code banavso to juno bandh thai jashe.</p><div class="row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${S.admRec?'✅ Recovery code banelo che'+(S.admRecAt?' · '+new Date(S.admRecAt).toLocaleDateString():''):'⚠️ Recovery code haju banyo nathi'}</span><button class="sm" id="adm_rec_make" style="color:var(--ac)">${S.admRec?'Navo banavo':'Code banavo'}</button></div>${cur.newRecCode?`<div style="text-align:center;font-size:26px;font-weight:800;letter-spacing:2px;margin:14px 0">${esc(cur.newRecCode)}</div><div style="color:#dc2626;font-size:13px;text-align:center">Aa code atyare lakhi rakho. Page bandh karya pachhi fari nahi dekhay.</div><button class="big" id="adm_rec_copy" style="text-align:center;margin-top:10px">📋 Code copy karo</button>`:''}</div>`;
  const admDevHtml=`<h2>👆 Admin Fingerprint Phone (${admDevices().length}/2)</h2><p style="color:var(--mu);font-size:13px">Admin fakt aa manjur phone ma fingerprint athva backup PIN thi khulse. Navo phone umerva pela juno phone kadho.</p>`+(admDevices().length?admDevices().map(x=>`<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>${esc(x.label)}</b>${x.id===admDevId()?' <small style="color:#16a34a">(aa phone)</small>':''}<div style="font-size:12px;color:var(--mu)">${x.at?new Date(x.at).toLocaleDateString():'Fingerprint manjur'}</div></span><button class="sm" data-admdel="${esc(x.id)}" style="color:#dc2626">🗑 કાઢો</button></div>`).join(''):'<div class="row">Haju koi phone manjur nathi</div>');
- app.innerHTML=`<button class="back" onclick="location.hash='a'">← પાછળ</button><h1>PIN રીસેટ</h1><p style="color:var(--mu)">રીસેટ પછી ખોલશે ત્યારે નવો PIN સેટ કરવો પડશે.</p>`+S.names.map((n,i)=>S.gone[i]?'':`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b id="rnm${i}" style="width:auto">${esc(n)}</b><span><button class="sm" data-rn="${i}">✏️ નામ બદલો</button> <button class="sm" data-dl="${i}" style="color:#dc2626">🗑 ડિલીટ</button></span></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span>હિસાબ PIN: ${S.pin[i]?'છે':'નથી'}</span><button class="sm" data-r="h${i}">રીસેટ</button></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span>વ્યૂ PIN: ${S.vpin[i]?'છે':'નથી'}</span><button class="sm" data-r="v${i}">રીસેટ</button></div></div>`).join('')+`<div class="row"><b style="flex:1">માલિક PIN</b><button class="sm" id="op">બદલો</button></div>`+admDevHtml;
- app.onclick=e=>{const t=e.target,ds=t.dataset,k=ds.r;
+ app.innerHTML=`<button class="back" onclick="location.hash='a'">← પાછળ</button><h1>PIN રીસેટ</h1><p style="color:var(--mu)">રીસેટ પછી ખોલશે ત્યારે નવો PIN સેટ કરવો પડશે.</p>`+S.names.map((n,i)=>S.gone[i]?'':`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b id="rnm${i}" style="width:auto">${esc(n)}</b><span><button class="sm" data-rn="${i}">✏️ નામ બદલો</button> <button class="sm" data-dl="${i}" style="color:#dc2626">🗑 ડિલીટ</button></span></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span>હિસાબ PIN: ${S.pin[i]?'છે':'નથી'}</span><button class="sm" data-r="h${i}">રીસેટ</button></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span>વ્યૂ PIN: ${S.vpin[i]?'છે':'નથી'}</span><button class="sm" data-r="v${i}">રીસેટ</button></div></div>`).join('')+`<div class="row"><b style="flex:1">માલિક PIN</b><button class="sm" id="op">બદલો</button></div>`+admDevHtml+admRecHtml;
+ app.onclick=async e=>{const t=e.target,ds=t.dataset,k=ds.r;
+  if(t.id==='adm_rec_make'){if(S.admRec&&!ds.arm){ds.arm=1;t.textContent='Juno code bandh thase, pakku?';return}cur.newRecCode=await admMakeRecovery();ownerPanel();return}
+  if(t.id==='adm_rec_copy'){try{await navigator.clipboard.writeText(cur.newRecCode||'');t.textContent='✅ Copy thai gayu'}catch(x){t.textContent='Copy thayu nahi, lakhi rakho'}return}
   if(ds.admdel!==undefined){if(ds.arm){const wasCurrent=ds.admdel===admDevId();S.admDev=admDevices().filter(x=>x.id!==ds.admdel);save();if(wasCurrent){clearTimeout(admTimer);own=false;location.hash=''}else ownerPanel()}else{ds.arm=1;t.textContent='પાક્કું?'}return}
   if(k!==undefined){if(ds.arm){if(k[0]==='v')delete S.vpin[k.slice(1)];else delete S.pin[k.slice(1)];save();ownerPanel()}else{ds.arm=1;t.textContent='પાક્કું?'}}
   else if(ds.rn!==undefined){const i=+ds.rn,h=q('rnm'+i),inp=document.createElement('input');inp.value=S.names[i];inp.style.cssText='font-size:16px;padding:6px;width:50%';h.replaceWith(inp);inp.focus();inp.onblur=()=>{S.names[i]=inp.value.trim()||S.names[i];save();ownerPanel()}}
