@@ -57,7 +57,7 @@ let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સે�
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
 const DEF_ROUTES=['CTM','ESTATE','METRO','UNITED SCHOOL','MADHAV HOMES','SURYAM','RTO','VASTRAL RING ROAD','NEW MANINAGAR','RABARI COLONY 02','AAGMAN','ARBUDANAGAR','ODHAV GIDC','ODHAV ROAD','RADHE CHEMBER','TANMAN','VIDHYANAGAR','ADINATHNAGAR','RABARI COLONY 01','RAJENDRA PARK','RING ROAD','SILVER CITY','SUMINPARK','SURELIYA 1','SURELIYA 2'];
 S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.ck=S.ck||{};S.ex=S.ex||{};S.rb=S.rb||{};S.lv=S.lv||{};S.pu=S.pu||{};S.rm=S.rm||{};S.rp=S.rp||{};S.ct=S.ct||{};S.gone=S.gone||{};S.admDev=Array.isArray(S.admDev)?S.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'User 1':x.label==='પપ્પાનો ફોન'?'User 2':x.label})):[];if(!S.routes||!S.routes.length)S.routes=DEF_ROUTES.slice();
-const VER='v57-report-compare';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const VER='v58-financial-year';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
 const LS={h:{},bk:{},cp:{},bn:{},ck:{},ex:{},rb:{},lv:{},pu:{},rm:{},rp:{},ct:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
 const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0,puSeed:o.puSeed||0,routes:o.routes||[],admDev:Array.isArray(o.admDev)?o.admDev:[],admRec:o.admRec||'',admRecAt:o.admRecAt||0,rpt:o.rpt||null});
@@ -187,19 +187,23 @@ const readCkForm=()=>{const g=id=>{const e=q('dc_'+id);return e?String(e.value||
 const gdBox=b=>`<div class="bk ${b.paid?'ok':(age(b.date)>15?'bad old':'bad')}" style="margin:8px 0"><div class="bt"><b style="font-size:17px;margin:0">${esc(b.name||'-')}</b><span>${b.paid?R(b.amt):R(rem(b))}${(!b.paid&&b.pays&&b.pays.length)?` <small style="color:var(--mu);font-size:12px">/ ${R(b.amt)}</small>`:''}</span></div>${b.route?`<div class="bs" style="margin:0;color:var(--ac);font-weight:700">📍 ${esc(b.route)}</div>`:''}<div class="bs">${fmt(b.date)}${b.paid?'':ageTag(b)}</div>${payHist(b)}<div class="ba"><a class="wa s" id="w${b.id}" target="_blank" rel="noopener" href="${esc(waBk(b))}">📲 WhatsApp</a>${b.paid?`<button class="jm" data-gdun="${b.id}">↩ પાછું બાકી</button>`:`<button class="jm" data-pay="${b.id}">✅ Paid</button>`}${editBtn(b)}<button class="sm" data-gddel="${b.id}">✕</button></div><input type="tel" inputmode="tel" placeholder="📞 મોબાઇલ નંબર" data-mob="${b.id}" value="${esc(b.mob||'')}">${(!b.paid&&cur.payId===b.id)?payForm(b):''}${bkEditHtml(b)}</div>`;
 const BANK_HOL={'2026-12-25':'Christmas','2027-01-14':'Makar Sankranti','2027-01-26':'Republic Day','2027-03-06':'Maha Shivratri','2027-03-10':'Ramzan Eid','2027-03-23':'Dhuleti','2027-03-26':'Good Friday','2027-04-01':'Bank Annual Closing','2027-04-14':'Dr. B. R. Ambedkar Jayanti','2027-04-15':'Ram Navami','2027-04-19':'Mahavir Janma Kalyanak','2027-05-08':'Parshuram Jayanti','2027-05-17':'Bakri Eid','2027-06-16':'Muharram','2027-08-15':'Independence Day','2027-08-17':'Raksha Bandhan','2027-08-25':'Janmashtami','2027-09-04':'Samvatsari','2027-10-02':'Gandhi Jayanti','2027-10-09':'Dussehra','2027-10-28':'Diwali','2027-10-30':'Bestu Varas','2027-10-31':'Bhai Bij','2027-11-14':'Guru Nanak Jayanti','2027-12-25':'Christmas'};
 const isoD=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const fyOf=d=>{const y=+String(d).slice(0,4),m=+String(d).slice(5,7);return m>=4?y:y-1};
+const fyLabel=fy=>fy+'-'+String(fy+1).slice(2);
 const bankHolName=d=>{const x=new Date(d+'T00:00:00'),day=x.getDay(),nth=Math.ceil(x.getDate()/7);
  if(BANK_HOL[d])return BANK_HOL[d];
  if(day===0)return 'Sunday';
  if(day===6&&(nth===2||nth===4))return nth===2?'2nd Saturday':'4th Saturday';
  return ''};
 const puDue=d=>{const x=new Date(d+'T00:00:00');do{x.setDate(x.getDate()+1)}while(bankHolName(isoD(x)));return isoD(x)};
-const bankCalHtml=mo=>{const [y,m]=mo.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),start=(first.getDay()+6)%7;
- let cells=['સોમ','મંગળ','બુધ','ગુરુ','શુક્ર','શનિ','રવિ'].map(d=>`<div style="text-align:center;font-size:12px;font-weight:700;color:var(--mu);padding:4px 0">${d}</div>`).join('');
+const bankCalHtml=mo=>{const [y,m]=mo.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),start=first.getDay();
+ let cells=['રવિ','સોમ','મંગળ','બુધ','ગુરુ','શુક્ર','શનિ'].map(d=>`<div style="text-align:center;font-size:12px;font-weight:700;color:var(--mu);padding:4px 0">${d}</div>`).join('');
  for(let i=0;i<start;i++)cells+='<div></div>';
  const list=[];
  for(let d=1;d<=days;d++){const dt=mo+'-'+String(d).padStart(2,'0'),hol=bankHolName(dt);if(hol)list.push({dt,hol});
   cells+=`<div title="${esc(hol)}" style="text-align:center;padding:8px 0;border-radius:8px;font-size:15px;${hol?'background:rgba(239,68,68,.16);color:#dc2626;font-weight:800':'color:var(--tx)'}${dt===today()?';outline:2px solid var(--ac)':''}">${d}</div>`}
- return `<div class="dc" style="margin:10px 0"><b>🏦 Bank Holiday Calendar · ${mo.split('-').reverse().join('-')}</b><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px">${cells}</div>`+
+ const head=`<button data-bankcal="1" style="width:100%;text-align:left;padding:4px 2px;font-size:16px;font-weight:800;border:0;background:none;color:var(--tx);cursor:pointer">🏦 Bank Holiday Calendar · ${mo.split('-').reverse().join('-')} ${cur.bankCalOpen?'▴':'▾'}</button>`;
+ if(!cur.bankCalOpen)return `<div class="dc" style="margin:10px 0">${head}</div>`;
+ return `<div class="dc" style="margin:10px 0">${head}<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px">${cells}</div>`+
  list.map(x=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bd);font-size:14px"><span style="color:#dc2626;font-weight:700">${fmt(x.dt)}</span><span>${esc(x.hol)}</span></div>`).join('')+`</div>`};
 const notifDismissed=()=>{try{return JSON.parse(localStorage.getItem('cc_notif_dismiss')||'[]')}catch(e){return[]}};
 const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -358,7 +362,7 @@ function purchasePage(){
   if(t.id==='pu_month'&&t.value){cur.puMonth=t.value;purchasePage();return}
   if(t.id==='pu_d'&&t.value){q('pu_p').value=puDue(t.value);return}
   if(t.dataset.pupay&&t.value){const x=S.pu[t.dataset.pupay];if(x){x.pay=t.value;save();purchasePage()}return}};
- app.onclick=e=>{const pue=e.target.closest('[data-puedit]');if(pue){cur.puEdit=pue.dataset.puedit;purchasePage();return}if(e.target.closest('[data-pueditcancel]')){cur.puEdit='';purchasePage();return}const pues=e.target.closest('[data-pueditsave]');if(pues){const x=S.pu[pues.dataset.pueditsave],a=N((q('puedit_a')||{}).value),d=(q('puedit_d')||{}).value;if(x&&a&&d){x.amt=a;x.date=d;x.pay=puDue(d);cur.puEdit='';cur.puMonth=d.slice(0,7);save()}purchasePage();return}if(e.target.closest('[data-puhist]')){cur.puHist=!cur.puHist;purchasePage();return}if(e.target.closest('[data-pugst]')){cur.puGst=!cur.puGst;purchasePage();return}  const dn=e.target.closest('[data-pudone2]');if(dn){const x=S.pu[dn.dataset.pudone2];if(x){x.done=true;x.doneDate=today();save();purchasePage()}return}
+ app.onclick=e=>{if(e.target.closest('[data-bankcal]')){cur.bankCalOpen=!cur.bankCalOpen;purchasePage();return}const pue=e.target.closest('[data-puedit]');if(pue){cur.puEdit=pue.dataset.puedit;purchasePage();return}if(e.target.closest('[data-pueditcancel]')){cur.puEdit='';purchasePage();return}const pues=e.target.closest('[data-pueditsave]');if(pues){const x=S.pu[pues.dataset.pueditsave],a=N((q('puedit_a')||{}).value),d=(q('puedit_d')||{}).value;if(x&&a&&d){x.amt=a;x.date=d;x.pay=puDue(d);cur.puEdit='';cur.puMonth=d.slice(0,7);save()}purchasePage();return}if(e.target.closest('[data-puhist]')){cur.puHist=!cur.puHist;purchasePage();return}if(e.target.closest('[data-pugst]')){cur.puGst=!cur.puGst;purchasePage();return}  const dn=e.target.closest('[data-pudone2]');if(dn){const x=S.pu[dn.dataset.pudone2];if(x){x.done=true;x.doneDate=today();save();purchasePage()}return}
   const un=e.target.closest('[data-puundo]');if(un){const x=S.pu[un.dataset.puundo];if(x){x.done=false;x.doneDate='';save();purchasePage()}return}
   const del=e.target.closest('[data-pudel]');if(del){if(del.dataset.arm){binPush('pu',del.dataset.pudel,S.pu[del.dataset.pudel]);delete S.pu[del.dataset.pudel];save();purchasePage()}else{del.dataset.arm=1;del.textContent='Sure?'}return}};
  q('pu_add').onclick=()=>{const d=q('pu_d').value||today(),a=N(q('pu_a').value),pay=q('pu_p').value||puDue(d);if(!a){q('pu_e').textContent='Amount લખો';return}const id='p'+Date.now()+Math.random().toString(36).slice(2,6);S.pu[id]={id,date:d,amt:a,pay,done:false};cur.puMonth=d.slice(0,7);save();purchasePage()};
@@ -448,19 +452,20 @@ function cartoonPage(){
  q('ct_save').onclick=()=>{const d=q('ct_d').value||today(),qty=N(q('ct_q').value);if(!qty)return;if(ed){ed.date=d;ed.qty=qty;ed.rate=N(cur.ctRate);cur.ctEdit=''}else{const id='ct'+Date.now()+Math.random().toString(36).slice(2,6);S.ct[id]={id,date:d,qty,rate:N(cur.ctRate)}}cur.ctMonth=d.slice(0,7);save();cartoonPage()};
 }
 
-function yrData(y){const Y=String(y);let ve=0,kh=0,pu=0;const mo=Array.from({length:12},()=>({ve:0,pu:0,kh:0}));
- Object.values(S.h||{}).forEach(x=>{if(x.date&&x.date.startsWith(Y)){const m=+x.date.slice(5,7)-1;ve+=N(x.tot);kh+=N(x.fu)+N(x.veh);if(mo[m]){mo[m].ve+=N(x.tot);mo[m].kh+=N(x.fu)+N(x.veh)}}});
- Object.values(S.ex||{}).forEach(x=>{if(x.date&&x.date.startsWith(Y)){const m=+x.date.slice(5,7)-1;kh+=N(x.amt);if(mo[m])mo[m].kh+=N(x.amt)}});
- Object.values(S.pu||{}).forEach(x=>{if(x.date&&x.date.startsWith(Y)){const m=+x.date.slice(5,7)-1;pu+=N(x.amt);if(mo[m])mo[m].pu+=N(x.amt)}});
+function yrData(fy){let ve=0,kh=0,pu=0;const order=[4,5,6,7,8,9,10,11,12,1,2,3];const mo=order.map(m=>({m,y:m>=4?fy:fy+1,ve:0,pu:0,kh:0}));const idx={};order.forEach((m,i)=>idx[m]=i);
+ const inFy=d=>d&&fyOf(d)===fy;
+ Object.values(S.h||{}).forEach(x=>{if(inFy(x.date)){const i=idx[+x.date.slice(5,7)];ve+=N(x.tot);kh+=N(x.fu)+N(x.veh);mo[i].ve+=N(x.tot);mo[i].kh+=N(x.fu)+N(x.veh)}});
+ Object.values(S.ex||{}).forEach(x=>{if(inFy(x.date)){const i=idx[+x.date.slice(5,7)];kh+=N(x.amt);mo[i].kh+=N(x.amt)}});
+ Object.values(S.pu||{}).forEach(x=>{if(inFy(x.date)){const i=idx[+x.date.slice(5,7)];pu+=N(x.amt);mo[i].pu+=N(x.amt)}});
  return {ve,pu,kh,mo}}
 function yearlyPage(){
  app.oninput=app.onchange=app.onclick=null;
- const cy=+today().slice(0,4),y=cur.yrYear||cy,y1=cur.yrY1||(cy-1),y2=cur.yrY2||cy;
+ const cy=fyOf(today()),y=cur.yrYear||cy,y1=cur.yrY1||(cy-1),y2=cur.yrY2||cy;
  const d=yrData(y),d1=yrData(y1),d2=yrData(y2);
  const years=[];for(let i=cy+1;i>=2024;i--)years.push(i);
- const sel=(id,v)=>`<select id="${id}" style="padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--tx)">${years.map(i=>`<option value="${i}"${i===v?' selected':''}>${i}</option>`).join('')}</select>`;
+ const sel=(id,v)=>`<select id="${id}" style="padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--tx)">${years.map(i=>`<option value="${i}"${i===v?' selected':''}>${fyLabel(i)}</option>`).join('')}</select>`;
  const card=(label,val,col)=>`<div class="dc" style="margin:8px 0"><small>${label}</small><b style="font-size:24px;color:${col}">${R(val)}</b></div>`;
- const cmp=(label,a,b)=>{const df=b-a,pc=a?Math.abs(df)/a*100:0;return `<div class="row"><b>${label}</b><div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px"><span>${y1}<br><b>${R(a)}</b></span><span style="text-align:right">${y2}<br><b>${R(b)}</b></span></div><div style="margin-top:6px;font-weight:700;color:${df>0?'#16a34a':df<0?'#dc2626':'var(--mu)'}">${df>0?'▲ '+R(df)+' vadhu':df<0?'▼ '+R(-df)+' ochhu':'— Sarkhu'}${a?' ('+pc.toFixed(1)+'%)':''}</div></div>`};
+ const cmp=(label,a,b)=>{const df=b-a,pc=a?Math.abs(df)/a*100:0;return `<div class="row"><b>${label}</b><div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px"><span>${fyLabel(y1)}<br><b>${R(a)}</b></span><span style="text-align:right">${fyLabel(y2)}<br><b>${R(b)}</b></span></div><div style="margin-top:6px;font-weight:700;color:${df>0?'#16a34a':df<0?'#dc2626':'var(--mu)'}">${df>0?'▲ '+R(df)+' vadhu':df<0?'▼ '+R(-df)+' ochhu':'— Sarkhu'}${a?' ('+pc.toFixed(1)+'%)':''}</div></div>`};
  const mNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const gstView=!!cur.rptGst;
  const td=today(),fyStart=(+td.slice(5,7)>=4)?+td.slice(0,4):+td.slice(0,4)-1;
@@ -483,7 +488,7 @@ function yearlyPage(){
  `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><b>Year</b>${sel('yr_y',y)}</div>`+
  card('Total Sales',d.ve,'#16a34a')+card('Total Purchase',d.pu,'#b45309')+card('Total Expense (Fuel + Vehicle)',d.kh,'#dc2626')+
  `<h2>Month wise</h2><div class="row" style="display:block;overflow-x:auto"><table><tr><th>Month</th><th>Sales</th><th>Purchase</th><th>Expense</th></tr>`+
- d.mo.map((m,i)=>`<tr><td><b>${mNames[i]}</b></td><td>${R(m.ve)}</td><td>${R(m.pu)}</td><td>${R(m.kh)}</td></tr>`).join('')+`</table></div>`+
+ d.mo.map(m=>`<tr><td><b>${mNames[m.m-1]}-${m.y}</b></td><td>${R(m.ve)}</td><td>${R(m.pu)}</td><td>${R(m.kh)}</td></tr>`).join('')+`</table></div>`+
  `<h2>Year to Year Compare</h2><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0">${sel('yr_y1',y1)}<b>vs</b>${sel('yr_y2',y2)}</div>`+
  cmp('Total Sales',d1.ve,d2.ve)+cmp('Total Purchase',d1.pu,d2.pu)+cmp('Total Expense',d1.kh,d2.kh);
  app.onchange=e=>{if(e.target.id==='yr_y')cur.yrYear=+e.target.value;else if(e.target.id==='yr_y1')cur.yrY1=+e.target.value;else if(e.target.id==='yr_y2')cur.yrY2=+e.target.value;else return;yearlyPage()};
@@ -529,15 +534,15 @@ function bankHist(){
 const exRows=type=>{const k=type==='fuel'?'fu':'veh',r=[];Object.entries(S.h).forEach(([hk,x])=>{if(!S.gone[x.i]&&(x[k]||0)>0)r.push({i:x.i,date:x.date,amt:x[k],ts:x.ts,src:'h'})});Object.values(S.ex).forEach(x=>{if(x.type===type&&!S.gone[x.i])r.push({i:x.i,date:x.date,amt:x.amt,ts:x.ts,src:'m',id:x.id,note:x.note||''})});return r};
 function expPage(type){
  const F=type==='fuel',T=F?'⛽ Fuel Expense':'🔧 Vehicle Expense',lab=F?'ફ્યુલ':'Vehicle',td=today();
- const tab=cur.exTab||'day',dd=cur.exDay||td,mm=cur.exMon||td.slice(0,7),yy=cur.exYr||td.slice(0,4),sm=cur.exSm||'';
+ const tab=cur.exTab||'day',dd=cur.exDay||td,mm=cur.exMon||td.slice(0,7),yy=+(cur.exYr||fyOf(td)),sm=cur.exSm||'';
  const all=exRows(type);
- const years=[...new Set(all.map(r=>r.date.slice(0,4)).concat([td.slice(0,4),yy]))].sort();
- const rows=all.filter(r=>(tab==='day'?r.date===dd:tab==='mon'?r.date.startsWith(mm):r.date.startsWith(yy))&&(sm===''||String(r.i)===sm)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
+ const years=[...new Set(all.map(r=>fyOf(r.date)).concat([fyOf(td),yy]))].sort((a,b)=>b-a);
+ const rows=all.filter(r=>(tab==='day'?r.date===dd:tab==='mon'?r.date.startsWith(mm):fyOf(r.date)===+yy)&&(sm===''||String(r.i)===sm)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
  const tot=sum(rows,'amt'),act=S.names.map((n,i)=>i).filter(i=>!S.gone[i]);
  const per=act.map(i=>({i,n:S.names[i],t:sum(rows.filter(r=>r.i===i),'amt'),c:rows.filter(r=>r.i===i).length})).filter(x=>x.c).sort((a,b)=>b.t-a.t);
  const tb=(k,t)=>`<button data-xt="${k}" style="flex:1;padding:14px 4px;font-size:16px;font-weight:700;border-radius:14px;cursor:pointer;border:1px solid ${tab===k?'var(--ac)':'var(--bd)'};background:${tab===k?'var(--ac)':'var(--card)'};color:${tab===k?'#fff':'var(--tx)'}">${t}</button>`;
  const inp='flex:1;min-width:0;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)';
- const picker=tab==='day'?`<input type="date" id="xp" value="${dd}" style="${inp}">`:tab==='mon'?`<input type="month" id="xp" value="${mm}" style="${inp}">`:`<select id="xp" style="${inp}">${years.map(y=>`<option value="${y}"${y===yy?' selected':''}>${y}</option>`).join('')}</select>`;
+ const picker=tab==='day'?`<input type="date" id="xp" value="${dd}" style="${inp}">`:tab==='mon'?`<input type="month" id="xp" value="${mm}" style="${inp}">`:`<select id="xp" style="${inp}">${years.map(y=>`<option value="${y}"${+y===+yy?' selected':''}>${fyLabel(y)}</option>`).join('')}</select>`;
  const smSel=`<select id="xs" style="${inp}"><option value="">All Salesman</option>${act.map(i=>`<option value="${i}"${String(i)===sm?' selected':''}>${esc(S.names[i])}</option>`).join('')}</select>`;
  const tm=r=>r.ts?' · '+new Date(r.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}):'';
  const hr='<div style="border-top:1px solid var(--bd);margin:12px 0"></div>';
@@ -550,7 +555,7 @@ function expPage(type){
   h+=`<div style="background:var(--card);border:2px solid var(--ac);border-radius:16px;padding:14px;margin-top:12px"><b style="font-size:16px">➕ ${lab} Expense Add</b><select id="xa_s" style="${fs}">${act.map(i=>`<option value="${i}"${String(i)===sm?' selected':''}>${esc(S.names[i])}</option>`).join('')}</select><input id="xa_d" type="date" value="${tab==='day'?dd:td}" style="${fs}"><input id="xa_a" type="number" inputmode="decimal" placeholder="Amount" style="${fs}"><input id="xa_n" placeholder="નોંધ (વૈકલ્પિક)" style="${fs}"><div style="display:flex;gap:8px;margin-top:10px"><button data-xok="1" style="flex:1;padding:12px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#16a34a;color:#fff;cursor:pointer">✅ સેવ કરો</button><button data-xcx="1" class="sm">રદ કરો</button></div></div>`;
  }else h+=`<button class="big" data-xa="1" style="margin-top:12px;text-align:center;color:var(--ac);padding:14px;font-size:17px">➕ ${lab} Expense Add (Salesman-wise)</button>`;
  app.innerHTML=h;app.oninput=null;
- app.onchange=e=>{const t=e.target;if(t.id==='xp'){if(tab==='day')cur.exDay=t.value;else if(tab==='mon')cur.exMon=t.value;else cur.exYr=t.value;expPage(type)}else if(t.id==='xs'){cur.exSm=t.value;expPage(type)}};
+ app.onchange=e=>{const t=e.target;if(t.id==='xp'){if(tab==='day')cur.exDay=t.value;else if(tab==='mon')cur.exMon=t.value;else cur.exYr=+t.value;expPage(type)}else if(t.id==='xs'){cur.exSm=t.value;expPage(type)}};
  app.onclick=e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
   if(ds.xt){cur.exTab=ds.xt;expPage(type);return}
   if(ds.xa){cur.exAdd=1;expPage(type);return}
