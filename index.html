@@ -57,7 +57,7 @@ let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સે�
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
 const DEF_ROUTES=['CTM','ESTATE','METRO','UNITED SCHOOL','MADHAV HOMES','SURYAM','RTO','VASTRAL RING ROAD','NEW MANINAGAR','RABARI COLONY 02','AAGMAN','ARBUDANAGAR','ODHAV GIDC','ODHAV ROAD','RADHE CHEMBER','TANMAN','VIDHYANAGAR','ADINATHNAGAR','RABARI COLONY 01','RAJENDRA PARK','RING ROAD','SILVER CITY','SUMINPARK','SURELIYA 1','SURELIYA 2'];
 S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.ck=S.ck||{};S.ex=S.ex||{};S.rb=S.rb||{};S.lv=S.lv||{};S.pu=S.pu||{};S.rm=S.rm||{};S.rp=S.rp||{};S.ct=S.ct||{};S.gone=S.gone||{};S.admDev=Array.isArray(S.admDev)?S.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'User 1':x.label==='પપ્પાનો ફોન'?'User 2':x.label})):[];if(!S.routes||!S.routes.length)S.routes=DEF_ROUTES.slice();
-const VER='v51-reminder-history';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const VER='v53-delete-bin';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
 const LS={h:{},bk:{},cp:{},bn:{},ck:{},ex:{},rb:{},lv:{},pu:{},rm:{},rp:{},ct:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
 const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0,routes:o.routes||[],admDev:Array.isArray(o.admDev)?o.admDev:[],admRec:o.admRec||'',admRecAt:o.admRecAt||0});
@@ -401,8 +401,8 @@ function replacementPage(){
   if(e.target.closest('[data-rpcancel]')){cur.rpEdit='';cur.rpPhoto='';replacementPage();return}
   const dn1=e.target.closest('[data-rpdone1]');if(dn1){const x=S.rp[dn1.dataset.rpdone1];if(x){x.done=true;x.doneDate=today();save()}replacementPage();return}if(e.target.closest('[data-rpadditem]')){const nm=((q('rp_newitem')||{}).value||'').trim();if(!nm)return;cur.rpDraft={};cur.rpNoteDraft=(q('rp_note')||{}).value||'';document.querySelectorAll('[data-rpqty]').forEach(inp=>{if(inp.value)cur.rpDraft[inp.dataset.rpqty]=inp.value});cur.rpCustom=cur.rpCustom||[];if(!cur.rpCustom.includes(nm))cur.rpCustom.push(nm);replacementPage();return}
   const edb=e.target.closest('[data-rpedit]');if(edb){const x=S.rp[edb.dataset.rpedit];cur.rpEdit=edb.dataset.rpedit;cur.rpNoteDraft=undefined;cur.rpFormOpen=1;cur.rpTab=x?x.type:'bakery';cur.rpPhoto='';replacementPage();window.scrollTo(0,0);return}
-  const pd=e.target.closest('[data-rpphotodel]');if(pd){if(pd.dataset.arm){const x=S.rp[pd.dataset.rpphotodel];if(x){x.photo='';save()}replacementPage()}else{pd.dataset.arm=1;pd.textContent='🗑 Sure Delete Photo?'}return}
-  const del=e.target.closest('[data-rpdel]');if(del){if(del.dataset.arm){delete S.rp[del.dataset.rpdel];save();replacementPage()}else{del.dataset.arm=1;del.textContent='Sure?'}return}};
+  const pd=e.target.closest('[data-rpphotodel]');if(pd){if(pd.dataset.arm){const x=S.rp[pd.dataset.rpphotodel];if(x){if(x.photo)binPush('rpphoto',x.id,{id:x.id,photo:x.photo,date:x.date,type:x.type});x.photo='';save()}replacementPage()}else{pd.dataset.arm=1;pd.textContent='🗑 Sure Delete Photo?'}return}
+  const del=e.target.closest('[data-rpdel]');if(del){if(del.dataset.arm){binPush('rp',del.dataset.rpdel,S.rp[del.dataset.rpdel]);delete S.rp[del.dataset.rpdel];save();replacementPage()}else{del.dataset.arm=1;del.textContent='Sure?'}return}};
  if(q('rp_save'))q('rp_save').onclick=()=>{const items={};let tot=0;document.querySelectorAll('[data-rpqty]').forEach(inp=>{const v=N(inp.value);if(v){const [n,c]=inp.dataset.rpqty.split('|');items[n]=items[n]||{};items[n][c]=v;tot+=v}});
   if(!tot){q('rp_e').textContent='Koi product ni sankhya lakho';return}
   const rec={date:q('rp_d').value||today(),type:tab,vehicle:q('rp_v').value.trim(),driver:q('rp_dr').value.trim(),note:((q('rp_note')||{}).value||'').trim(),items,photo:cur.rpPhoto||(ed?ed.photo||'':'')};
@@ -604,9 +604,9 @@ function leavePage(){
  app.onchange=e=>{const t=e.target;if(t.id==='lv_i'){cur.lvI=+t.value;leavePage()}else if(t.id==='lv_week'&&t.value){cur.lvWeek=lvMon(t.value);leavePage()}else if(t.id==='lv_month'&&t.value){cur.lvMonth=t.value;leavePage()}};
  app.onclick=e=>{
   const wk=e.target.closest('[data-lvweek]');if(wk){cur.lvWeek=lvAdd(cur.lvWeek,+wk.dataset.lvweek);leavePage();return}
-  const del=e.target.closest('[data-lvdel]');if(del){delete S.lv[del.dataset.lvdel];save();leavePage();return}
+  const del=e.target.closest('[data-lvdel]');if(del){binPush('lv',del.dataset.lvdel,S.lv[del.dataset.lvdel]);delete S.lv[del.dataset.lvdel];save();leavePage();return}
   const day=e.target.closest('[data-lvdate]');if(day){const dt=day.dataset.lvdate,key=i+'|'+dt;
-   if(S.lv[key])delete S.lv[key];else S.lv[key]={id:key,i,date:dt,type:lvD(dt).getUTCDay()===0?'cover':'raja'};
+   if(S.lv[key]){binPush('lv',key,S.lv[key]);delete S.lv[key]}else S.lv[key]={id:key,i,date:dt,type:lvD(dt).getUTCDay()===0?'cover':'raja'};
    save();leavePage()}
  };
 }
@@ -618,8 +618,8 @@ function adminHome(){
  app.oninput=e=>{const t=e.target,ds=t.dataset||{};if(ds.mob!==undefined){const b=S.bk[ds.mob];if(b){b.mob=t.value;save();const a=q('w'+b.id);if(a)a.href=waBk(b)}}};
  app.onchange=e=>{const t=e.target;if(t.id==='pubill_date'&&t.value){cur.puBillDate=t.value;cur.puBillAmt=(q('pubill_amt')||{}).value||'';adminHome()}else if(t.id==='dd_date'&&t.value){cur.dDate=t.value;adminHome()}else if(t.id==='dd_month'&&t.value){cur.dMonth=t.value;adminHome()}else if(t.id==='dc_r'&&t.value==='__add'){const v=readCkForm();v.r=newRoute();cur.dcd=v;adminHome()}else if(/^(db|eb)_r$/.test(t.id)&&t.value==='__add'){const pre=t.id.slice(0,2),v=readBkForm(pre);v.r=newRoute();cur[pre==='db'?'dbd':'ebd']=v;adminHome()}};
  q('bnk').onclick=()=>{cur.bnEdit='';cur.bnDraft=null;location.hash='b'};q('pupage').onclick=()=>{location.hash='pu'};q('fxb').onclick=()=>{location.hash='fx'};q('vxb').onclick=()=>{location.hash='vx'};q('rbb').onclick=()=>{location.hash='rb'};
- app.onclick=e=>{const pud=e.target.closest('[data-pudone]');if(pud){const x=S.pu[pud.dataset.pudone];if(x){x.done=true;x.doneDate=today();save();adminHome()}return}if(e.target.closest('[data-pubill]')){cur.puBillForm=!cur.puBillForm;adminHome();return}if(e.target.closest('[data-pubilladd]')){const a=N((q('pubill_amt')||{}).value);if(!a)return;const td=(q('pubill_date')||{}).value||cur.puBillDate||today(),id='p'+Date.now()+Math.random().toString(36).slice(2,6);S.pu[id]={id,date:td,amt:a,pay:puDue(td),done:false};cur.puBillForm=0;cur.puBillDate='';cur.puBillAmt='';const _dis=notifDismissed();if(!_dis.includes('pubill:'+today()))_dis.push('pubill:'+today());try{localStorage.setItem('cc_notif_dismiss',JSON.stringify(_dis))}catch(err){}save();adminHome();return}if(e.target.closest('[data-rmtoggle]')){cur.rmOpen=!cur.rmOpen;adminHome();return}if(e.target.closest('[data-rmhist]')){cur.rmHist=!cur.rmHist;adminHome();return}const rmu=e.target.closest('[data-rmundo]');if(rmu){const r=S.rm[rmu.dataset.rmundo];if(r){r.done=false;r.doneDate='';save();adminHome()}return}if(e.target.closest('[data-rmform]')){cur.rmForm=!cur.rmForm;cur.rmEdit='';adminHome();return}const rme=e.target.closest('[data-rmedit]');if(rme){cur.rmOpen=1;cur.rmForm=1;cur.rmEdit=rme.dataset.rmedit;adminHome();return}if(e.target.closest('[data-rmadd]')){const t=((q('rm_title')||{}).value||'').trim(),d=(q('rm_date')||{}).value;if(!t||!d)return;if(cur.rmEdit&&S.rm[cur.rmEdit]){S.rm[cur.rmEdit].title=t;S.rm[cur.rmEdit].date=d;S.rm[cur.rmEdit].done=false}else{const id='r'+Date.now()+Math.random().toString(36).slice(2,6);S.rm[id]={id,title:t,date:d,done:false}}cur.rmForm=0;cur.rmEdit='';save();adminHome();return}const rmd=e.target.closest('[data-rmdone]');if(rmd){const r=S.rm[rmd.dataset.rmdone];if(r){r.done=true;r.doneDate=today();save();adminHome()}return}const rmx=e.target.closest('[data-rmdel]');if(rmx){if(rmx.dataset.arm){delete S.rm[rmx.dataset.rmdel];save();adminHome()}else{rmx.dataset.arm=1;rmx.textContent='Sure?'}return}const bel=e.target.closest('[data-bell]');if(bel){cur.notifOpen=!cur.notifOpen;adminHome();return}if(e.target.closest('[data-nclose]')){cur.notifOpen=0;adminHome();return}const ckd=e.target.closest('[data-ckdone]');if(ckd){const c=S.ck[ckd.dataset.ckdone];if(c){c.dep=true;c.depDate=today();save();adminHome()}return}const ndis=e.target.closest('[data-ndis]');if(ndis){const dis=notifDismissed();if(!dis.includes(ndis.dataset.ndis))dis.push(ndis.dataset.ndis);try{localStorage.setItem('cc_notif_dismiss',JSON.stringify(dis))}catch(err){}adminHome();return}if(e.target.closest('[data-lvgo]')){location.hash='lv';return}const g=e.target.closest('[data-bkgo]');if(g){const nm=doBackup();adminHome();showBk(nm);return}const ok=e.target.closest('[data-payok]');if(ok){addPay(ok.dataset.payok);adminHome();return}if(e.target.closest('[data-paycx]')){cur.payId='';adminHome();return}const p=e.target.closest('[data-pay]');if(p){cur.payId=cur.payId===p.dataset.pay?'':p.dataset.pay;adminHome();return}const kdp=e.target.closest('[data-kdep]');if(kdp){const c0=S.ck[kdp.dataset.kdep];if(c0){c0.dep=!c0.dep;c0.depDate=c0.dep?today():'';save();adminHome()}return}const gb=e.target.closest('[data-gdt]');if(gb){cur.gd=!cur.gd;adminHome();return}
-  const gu=e.target.closest('[data-gdun]');if(gu){const b0=S.bk[gu.dataset.gdun];if(b0){b0.paid=false;b0.pays=[];b0.pd='';save();adminHome()}return}
+ app.onclick=e=>{const pud=e.target.closest('[data-pudone]');if(pud){const x=S.pu[pud.dataset.pudone];if(x){x.done=true;x.doneDate=today();save();adminHome()}return}if(e.target.closest('[data-pubill]')){cur.puBillForm=!cur.puBillForm;adminHome();return}if(e.target.closest('[data-pubilladd]')){const a=N((q('pubill_amt')||{}).value);if(!a)return;const td=(q('pubill_date')||{}).value||cur.puBillDate||today(),id='p'+Date.now()+Math.random().toString(36).slice(2,6);S.pu[id]={id,date:td,amt:a,pay:puDue(td),done:false};cur.puBillForm=0;cur.puBillDate='';cur.puBillAmt='';const _dis=notifDismissed();if(!_dis.includes('pubill:'+today()))_dis.push('pubill:'+today());try{localStorage.setItem('cc_notif_dismiss',JSON.stringify(_dis))}catch(err){}save();adminHome();return}if(e.target.closest('[data-rmtoggle]')){cur.rmOpen=!cur.rmOpen;adminHome();return}if(e.target.closest('[data-rmhist]')){cur.rmHist=!cur.rmHist;adminHome();return}const rmu=e.target.closest('[data-rmundo]');if(rmu){const r=S.rm[rmu.dataset.rmundo];if(r){r.done=false;r.doneDate='';save();adminHome()}return}if(e.target.closest('[data-rmform]')){cur.rmForm=!cur.rmForm;cur.rmEdit='';adminHome();return}const rme=e.target.closest('[data-rmedit]');if(rme){cur.rmOpen=1;cur.rmForm=1;cur.rmEdit=rme.dataset.rmedit;adminHome();return}if(e.target.closest('[data-rmadd]')){const t=((q('rm_title')||{}).value||'').trim(),d=(q('rm_date')||{}).value;if(!t||!d)return;if(cur.rmEdit&&S.rm[cur.rmEdit]){S.rm[cur.rmEdit].title=t;S.rm[cur.rmEdit].date=d;S.rm[cur.rmEdit].done=false}else{const id='r'+Date.now()+Math.random().toString(36).slice(2,6);S.rm[id]={id,title:t,date:d,done:false}}cur.rmForm=0;cur.rmEdit='';save();adminHome();return}const rmd=e.target.closest('[data-rmdone]');if(rmd){const r=S.rm[rmd.dataset.rmdone];if(r){r.done=true;r.doneDate=today();save();adminHome()}return}const rmx=e.target.closest('[data-rmdel]');if(rmx){if(rmx.dataset.arm){binPush('rm',rmx.dataset.rmdel,S.rm[rmx.dataset.rmdel]);delete S.rm[rmx.dataset.rmdel];save();adminHome()}else{rmx.dataset.arm=1;rmx.textContent='Sure?'}return}const bel=e.target.closest('[data-bell]');if(bel){cur.notifOpen=!cur.notifOpen;adminHome();return}if(e.target.closest('[data-nclose]')){cur.notifOpen=0;adminHome();return}const ckd=e.target.closest('[data-ckdone]');if(ckd){const c=S.ck[ckd.dataset.ckdone];if(c){c.dep=true;c.depDate=today();save();adminHome()}return}const ndis=e.target.closest('[data-ndis]');if(ndis){const dis=notifDismissed();if(!dis.includes(ndis.dataset.ndis))dis.push(ndis.dataset.ndis);try{localStorage.setItem('cc_notif_dismiss',JSON.stringify(dis))}catch(err){}adminHome();return}if(e.target.closest('[data-lvgo]')){location.hash='lv';return}const g=e.target.closest('[data-bkgo]');if(g){const nm=doBackup();adminHome();showBk(nm);return}const ok=e.target.closest('[data-payok]');if(ok){addPay(ok.dataset.payok);adminHome();return}if(e.target.closest('[data-paycx]')){cur.payId='';adminHome();return}const p=e.target.closest('[data-pay]');if(p){cur.payId=cur.payId===p.dataset.pay?'':p.dataset.pay;adminHome();return}const kdp=e.target.closest('[data-kdep]');if(kdp){const c0=S.ck[kdp.dataset.kdep];if(c0){c0.dep=!c0.dep;c0.depDate=c0.dep?today():'';save();adminHome()}return}const gb=e.target.closest('[data-gdt]');if(gb){cur.gd=!cur.gd;adminHome();return}
+  const gu=e.target.closest('[data-gdun]');if(gu){const b0=S.bk[gu.dataset.gdun];if(b0){if(b0.pays&&b0.pays.length)binPush('bkpay',b0.id,{id:b0.id,name:b0.name,pays:b0.pays,paid:b0.paid,pd:b0.pd});b0.paid=false;b0.pays=[];b0.pd='';save();adminHome()}return}
   const gx=e.target.closest('[data-gddel]');if(gx){if(gx.dataset.arm){const id=gx.dataset.gddel;binPush('bk',id,S.bk[id]);delete S.bk[id];save();adminHome()}else{gx.dataset.arm=1;gx.textContent='Sure? ફરી દબાવો'}return}
   const eb=e.target.closest('[data-bkedit]');if(eb){const id=eb.dataset.bkedit;cur.bkEd=cur.bkEd===id?'':id;cur.ebd=null;adminHome();return}
   if(e.target.closest('[data-bkecx]')){cur.bkEd='';cur.ebd=null;adminHome();return}
@@ -679,11 +679,11 @@ function page(i){
  const st=v=>{d.p=Math.round(((d.p===undefined?2:d.p)+v)*10)/10;lsave();q('ms').textContent='';calc()};
  q('pm').onclick=()=>st(-0.1);q('pp').onclick=()=>st(0.1);
  q('hs').onclick=()=>{location.hash='h'+i};q('cp').onclick=()=>setPin('h',i,()=>page(i));
- q('clr').onclick=()=>{const b=q('clr');if(b.dataset.arm){delete S.d[i+'|'+dt+ek];save();page(i)}else{b.dataset.arm=1;b.textContent='Sure? ફરી દબાવો'}};
+ q('clr').onclick=()=>{const b=q('clr');if(b.dataset.arm){const _dk=i+'|'+dt+ek;if(S.d[_dk])binPush('draft',_dk,{...S.d[_dk],key:_dk});delete S.d[_dk];save();page(i)}else{b.dataset.arm=1;b.textContent='Sure? ફરી દબાવો'}};
  if(q('addub'))q('addub').onclick=()=>{q('addub').outerHTML='<div class="row"><b>↩ પાછો</b><input type="number" inputmode="decimal" id="ub" value=""></div>';q('ub').focus()};
  q('addo').onclick=()=>{d.o.push('');save();page(i)};q('addck').onclick=()=>{d.ck.push({n:'',a:'',d:''});save();page(i)};q('addb').onclick=()=>{d.b.push({n:'',a:''});save();page(i)};
  app.onclick=e=>{const t=e.target;if(t.dataset.ro!==undefined){d.o.splice(+t.dataset.ro,1);save();page(i)}else if(t.dataset.rb!==undefined){d.b.splice(+t.dataset.rb,1);save();page(i)}else if(t.dataset.rk!==undefined){d.ck.splice(+t.dataset.rk,1);if(!d.ck.length)d.ck.push({n:'',a:'',d:''});save();page(i)}};
- if(q('cnl'))q('cnl').onclick=()=>{delete S.d[i+'|'+dt+ek];cur.edit=null;save();location.hash='h'+i};
+ if(q('cnl'))q('cnl').onclick=()=>{const _dk=i+'|'+dt+ek;if(S.d[_dk])binPush('draft',_dk,{...S.d[_dk],key:_dk});delete S.d[_dk];cur.edit=null;save();location.hash='h'+i};
  const doSave=()=>{
   last.snap=JSON.parse(JSON.stringify(d));
   const E=cur.edit,k=E||(i+'|'+dt+'|'+Date.now());last.k=k;last.ts=E?((S.h[E]&&S.h[E].ts)||Date.now()):Date.now();S.h[k]=last;
@@ -693,8 +693,8 @@ function page(i){
   const keepC=new Set();
   d.ck.forEach((x,n)=>{const nm=x.n.trim();if(!(nm||N(x.a)))return;let c=E&&Object.values(S.ck).find(z=>z.src===k&&z.idx===n);
    if(c){c.name=nm;c.amt=N(x.a);c.cdate=x.d||'';c.route=x.r||c.route||'';c.src=k;c.idx=n}else{const id='c'+Date.now()+Math.random().toString(36).slice(2,6);const pr=Object.values(S.ck).filter(z=>z.i===i&&z.name.toLowerCase()===nm.toLowerCase()&&z.route).pop();c=S.ck[id]={id,i,date:dt,name:nm,amt:N(x.a),cdate:x.d||'',route:x.r||(pr?pr.route:''),dep:false,src:k,idx:n}}keepC.add(c.id)});
-  if(E)Object.values(S.ck).filter(c=>c.src===k&&!keepC.has(c.id)).forEach(c=>delete S.ck[c.id]);
-  if(E){Object.values(S.bk).filter(b=>(b.src===k||b.id.startsWith('m'+k))&&!keep.has(b.id)).forEach(b=>delete S.bk[b.id]);delete S.d[i+'|'+dt+'|e'];cur.edit=null;save();location.hash='h'+i;return}
+  if(E)Object.values(S.ck).filter(c=>c.src===k&&!keepC.has(c.id)).forEach(c=>{binPush('ck',c.id,c);delete S.ck[c.id]});
+  if(E){Object.values(S.bk).filter(b=>(b.src===k||b.id.startsWith('m'+k))&&!keep.has(b.id)).forEach(b=>{binPush('bk',b.id,b);delete S.bk[b.id]});delete S.d[i+'|'+dt+'|e'];cur.edit=null;save();location.hash='h'+i;return}
   {const p=d.p;delete S.d[i+'|'+dt];const nd=get(i,dt);if(p!==undefined)nd.p=p}
   save();page(i);q('ms').textContent='✓ સેવ થયું — '+fmt(dt)};
  const issues=()=>{const r=[];
@@ -712,16 +712,33 @@ function binLabel(t,r){
  if(t==='bk')return `⏳ બાકી · ${r.name||'-'} · ${R(r.amt||0)}${r.route?' · '+r.route:''}`;
  if(t==='ck')return `🧾 ચેક · ${r.name||'-'} · ${R(r.amt||0)}`;
  if(t==='ct')return `📦 Khali Cartoon · ${fmt(r.date)} · ${r.qty||0} × ₹${r.rate||0}`;
+ if(t==='rm')return `📌 Reminder · ${r.title||''} · ${fmt(r.date)}`;
  if(t==='pu')return `🏭 Purchase · ${fmt(r.date)} · ${R(r.amt||0)}`;
  if(t==='bn')return `🏦 BANK · ${fmt(r.date)} · ${R(r.tot||0)}`;
  if(t==='ex')return `${r.type==='fuel'?'⛽ Fuel':'🔧 Vehicle'} Expense · ${S.names[r.i]||''} · ${fmt(r.date)} · ${R(r.amt||0)}`;
+ if(t==='rp')return `🔄 Replacement · ${r.type==='bakery'?'Bakery':'Namkeen'} · ${fmt(r.date)}`;
+ if(t==='rpphoto')return `📷 Replacement Photo · ${fmt(r.date)}`;
+ if(t==='lv')return `🏖 Leave · ${S.names[r.i]||''} · ${fmt(r.date)}`;
+ if(t==='draft')return `📝 Hisab Draft · ${r.key||''}`;
+ if(t==='sm')return `👤 Salesman · ${r.name||''}`;
+ if(t==='pin')return `🔑 PIN Reset · ${S.names[r.i]||''}`;
+ if(t==='admdev')return `👆 Admin Phone · ${r.label||''}`;
+ if(t==='cppay')return `💸 Commission Payment · ${R((r.pay||{}).a||0)}`;
+ if(t==='bkpay')return `✅ Baki Payment · ${r.name||''}`;
  return t;
 }
-function autoCleanPaid(){if(!synced)return;const lim=new Date();lim.setDate(lim.getDate()-15);const limS=lim.getFullYear()+'-'+String(lim.getMonth()+1).padStart(2,'0')+'-'+String(lim.getDate()).padStart(2,'0');let n=0;Object.keys(S.bk||{}).forEach(k=>{const b=S.bk[k];if(b&&b.paid&&b.pd&&b.pd<limS){binPush('bk',k,b);delete S.bk[k];n++}});Object.keys(S.ck||{}).forEach(k=>{const c=S.ck[k];if(c&&c.dep&&c.depDate&&c.depDate<limS){binPush('ck',k,c);delete S.ck[k];n++}});Object.values(S.rp||{}).forEach(x=>{if(x&&x.done&&x.photo&&(x.doneDate||x.date)<limS){x.photo='';n++}});if(n)save()}
+function autoCleanPaid(){if(!synced)return;const lim=new Date();lim.setDate(lim.getDate()-15);const limS=lim.getFullYear()+'-'+String(lim.getMonth()+1).padStart(2,'0')+'-'+String(lim.getDate()).padStart(2,'0');let n=0;Object.keys(S.bk||{}).forEach(k=>{const b=S.bk[k];if(b&&b.paid&&b.pd&&b.pd<limS){binPush('bk',k,b);delete S.bk[k];n++}});Object.keys(S.ck||{}).forEach(k=>{const c=S.ck[k];if(c&&c.dep&&c.depDate&&c.depDate<limS){binPush('ck',k,c);delete S.ck[k];n++}});Object.values(S.rp||{}).forEach(x=>{if(x&&x.done&&x.photo&&(x.doneDate||x.date)<limS){binPush('rpphoto',x.id,{id:x.id,photo:x.photo,date:x.date,type:x.type});x.photo='';n++}});if(n)save()}
 function binPush(t,key,rec,extra){if(!rec)return;const id='r'+Date.now()+Math.random().toString(36).slice(2,5);S.rb[id]={id,type:t,key,rec:JSON.parse(JSON.stringify(rec)),extra:extra?JSON.parse(JSON.stringify(extra)):null,ts:Date.now(),label:binLabel(t,rec)}}
 function binRestore(id){const r=S.rb[id];if(!r)return;
  if(r.type==='h'){S.h[r.key]=r.rec;((r.extra&&r.extra.bk)||[]).forEach(b=>{S.bk[b.id]=b});((r.extra&&r.extra.ck)||[]).forEach(c=>{S.ck[c.id]=c})}
- else if(r.type==='bk')S.bk[r.key]=r.rec;else if(r.type==='ck')S.ck[r.key]=r.rec;else if(r.type==='pu')S.pu[r.key]=r.rec;else if(r.type==='bn')S.bn[r.key]=r.rec;else if(r.type==='ex')S.ex[r.key]=r.rec;
+ else if(r.type==='bk')S.bk[r.key]=r.rec;else if(r.type==='ck')S.ck[r.key]=r.rec;else if(r.type==='pu')S.pu[r.key]=r.rec;else if(r.type==='bn')S.bn[r.key]=r.rec;else if(r.type==='ex')S.ex[r.key]=r.rec;else if(r.type==='rm')S.rm[r.key]=r.rec;else if(r.type==='ct')S.ct[r.key]=r.rec;else if(r.type==='rp')S.rp[r.key]=r.rec;
+ else if(r.type==='rpphoto'){const x=S.rp[r.key];if(x)x.photo=r.rec.photo}
+ else if(r.type==='lv')S.lv[r.key]=r.rec;else if(r.type==='draft')S.d[r.key]=r.rec;
+ else if(r.type==='pin'){if(r.rec.kind==='v')S.vpin[r.rec.i]=r.rec.val;else S.pin[r.rec.i]=r.rec.val}
+ else if(r.type==='admdev'){if(!admDevices().some(x=>x.id===r.rec.id))S.admDev=[...admDevices(),r.rec]}
+ else if(r.type==='cppay'){const cp=S.cp[r.key]||(S.cp[r.key]={pays:[]});(cp.pays=cp.pays||[]).push(r.rec.pay)}
+ else if(r.type==='bkpay'){const b=S.bk[r.key];if(b){b.pays=r.rec.pays;b.paid=r.rec.paid;b.pd=r.rec.pd}}
+ else if(r.type==='sm'){const e=r.extra||{};delete S.gone[r.key];if(e.pin!==undefined)S.pin[r.key]=e.pin;if(e.vpin!==undefined)S.vpin[r.key]=e.vpin;['ck','ex','lv','h','d','bk','cp'].forEach(c=>{Object.entries(e[c]||{}).forEach(([k,v])=>S[c][k]=v)})}
  delete S.rb[id];save()}
 function delBkOf(k){
  const x=S.h[k];if(!x)return;
@@ -799,12 +816,12 @@ function hist(i0,ro){
   const br=e.target.closest('[data-bkroute]');if(br){cur.bkOpen=cur.bkOpen||{};const k=i0+'|'+br.dataset.bkroute;cur.bkOpen[k]=!cur.bkOpen[k];hist(i0,ro);return}
   if(ro)return;
   const hlvWk=e.target.closest('[data-hlvweek]');if(hlvWk){cur.lvWeek=lvAdd(cur.lvWeek||lvMon(today()),+hlvWk.dataset.hlvweek);hist(i0,ro);const rs=q('raja-sec');if(rs)rs.scrollIntoView();return}
-  const hlvDel=e.target.closest('[data-hlvdel]');if(hlvDel){delete S.lv[hlvDel.dataset.hlvdel];save();hist(i0,ro);const rs=q('raja-sec');if(rs)rs.scrollIntoView();return}
-  const hlvDay=e.target.closest('[data-hlvdate]');if(hlvDay){const dt=hlvDay.dataset.hlvdate,key=i0+'|'+dt;if(S.lv[key])delete S.lv[key];else S.lv[key]={id:key,i:i0,date:dt,type:lvD(dt).getUTCDay()===0?'cover':'raja'};cur.viewLvMonth=dt.slice(0,7);cur.lvMonth=cur.viewLvMonth;save();hist(i0,ro);const rs=q('raja-sec');if(rs)rs.scrollIntoView();return}
+  const hlvDel=e.target.closest('[data-hlvdel]');if(hlvDel){binPush('lv',hlvDel.dataset.hlvdel,S.lv[hlvDel.dataset.hlvdel]);delete S.lv[hlvDel.dataset.hlvdel];save();hist(i0,ro);const rs=q('raja-sec');if(rs)rs.scrollIntoView();return}
+  const hlvDay=e.target.closest('[data-hlvdate]');if(hlvDay){const dt=hlvDay.dataset.hlvdate,key=i0+'|'+dt;if(S.lv[key]){binPush('lv',key,S.lv[key]);delete S.lv[key]}else S.lv[key]={id:key,i:i0,date:dt,type:lvD(dt).getUTCDay()===0?'cover':'raja'};cur.viewLvMonth=dt.slice(0,7);cur.lvMonth=cur.viewLvMonth;save();hist(i0,ro);const rs=q('raja-sec');if(rs)rs.scrollIntoView();return}
   if(ds.cpay){cur.cpId=cur.cpId===ds.cpay?'':ds.cpay;hist(i0,ro);return}
   if(ds.cpcx){cur.cpId='';hist(i0,ro);return}
   if(ds.cpok){const k=ds.cpok,mm0=k.split('|')[1],r0=Object.values(S.h).filter(x=>x.i===i0&&x.date.startsWith(mm0)),net=r0.reduce((x,y)=>x+(y.nc||0),0),cp=S.cp[k]||(S.cp[k]={i:i0,m:mm0,pays:[]}),left=Math.max(0,net-sum(cp.pays,'a'));let a=N(q('cp_a').value);if(a<=0)return;if(left>0&&a>left)a=left;cp.pays.push({a,d:today(),ts:Date.now()});cur.cpId='';save();hist(i0,ro);return}
-  if(ds.cpund){const cp=S.cp[ds.cpund];if(!cp||!cp.pays.length)return;if(t.dataset.arm){cp.pays.pop();save();hist(i0,ro)}else{t.dataset.arm=1;t.textContent='Sure?'}return}
+  if(ds.cpund){const cp=S.cp[ds.cpund];if(!cp||!cp.pays.length)return;if(t.dataset.arm){binPush('cppay',ds.cpund,{key:ds.cpund,pay:cp.pays[cp.pays.length-1]});cp.pays.pop();save();hist(i0,ro)}else{t.dataset.arm=1;t.textContent='Sure?'}return}
   if(ds.akopen){cur.addk=1;hist(i0,ro);return}
   if(ds.akx){cur.addk=0;hist(i0,ro);return}
   if(ds.akok){const nm=q('ak_n').value.trim(),am=N(q('ak_a').value);if(!nm&&!am)return;const id='c'+Date.now()+Math.random().toString(36).slice(2,6);S.ck[id]={id,i:i0,date:today(),name:nm,amt:am,cdate:q('ak_d').value||'',route:(q('ak_r')&&q('ak_r').value!=='__add')?q('ak_r').value:'',dep:false,solo:1};cur.addk=0;save();hist(i0,ro);return}
@@ -816,7 +833,7 @@ function hist(i0,ro){
   if(ds.edit){const x=S.h[ds.edit];if(!x||!x.snap)return;S.d[x.i+'|'+x.date+'|e']=JSON.parse(JSON.stringify(x.snap));cur.edit=ds.edit;cur.date=x.date;location.hash='s'+x.i;return}
   if(ds.payok){addPay(ds.payok);hist(i0,ro);return}
   if(ds.paycx){cur.payId='';hist(i0,ro);return}
-  if(ds.pay){const b=S.bk[ds.pay];if(b.paid){b.paid=false;b.pays=[];b.pd='';save()}else{cur.payId=cur.payId===ds.pay?'':ds.pay}hist(i0,ro);return}
+  if(ds.pay){const b=S.bk[ds.pay];if(b.paid){if(b.pays&&b.pays.length)binPush('bkpay',b.id,{id:b.id,name:b.name,pays:b.pays,paid:b.paid,pd:b.pd});b.paid=false;b.pays=[];b.pd='';save()}else{cur.payId=cur.payId===ds.pay?'':ds.pay}hist(i0,ro);return}
   const k=ds.del||ds.bdel;if(!k)return;
   if(t.dataset.arm){if(ds.del){delBkOf(k);delete S.h[k]}else{binPush('bk',k,S.bk[k]);delete S.bk[k]}save();hist(i0,ro)}else{t.dataset.arm=1;t.textContent='Sure?'}};
 }
@@ -909,7 +926,7 @@ function adminAuth(done,msg){
 }
 function adminGate(){adminAuth(adminHome)}
 function ownerGate(){adminAuth(ownerPanel)}
-function delSm(i){Object.keys(S.ck).forEach(k=>{if(S.ck[k].i===i)delete S.ck[k]});Object.keys(S.ex).forEach(k=>{if(S.ex[k].i===i)delete S.ex[k]});Object.keys(S.lv).forEach(k=>{if(S.lv[k].i===i)delete S.lv[k]});S.gone[i]=1;delete S.pin[i];delete S.vpin[i];Object.keys(S.h).forEach(k=>{if(S.h[k].i===i)delete S.h[k]});Object.keys(S.d).forEach(k=>{if(k.startsWith(i+'|'))delete S.d[k]});Object.keys(S.bk).forEach(k=>{if(S.bk[k].i===i)delete S.bk[k]});Object.keys(S.cp).forEach(k=>{if(k.startsWith(i+'|'))delete S.cp[k]});save()}
+function delSm(i){const bundle={pin:S.pin[i],vpin:S.vpin[i]};['ck','ex','lv','h','bk'].forEach(c=>{bundle[c]={};Object.keys(S[c]).forEach(k=>{if(S[c][k].i===i){bundle[c][k]=S[c][k];delete S[c][k]}})});bundle.d={};Object.keys(S.d).forEach(k=>{if(k.startsWith(i+'|')){bundle.d[k]=S.d[k];delete S.d[k]}});bundle.cp={};Object.keys(S.cp).forEach(k=>{if(k.startsWith(i+'|')){bundle.cp[k]=S.cp[k];delete S.cp[k]}});binPush('sm',i,{name:S.names[i]},bundle);S.gone[i]=1;delete S.pin[i];delete S.vpin[i];save()}
 function ownerPanel(){
  app.oninput=app.onchange=null;
  const admRecHtml=`<h2>🔑 Recovery Code</h2><p style="color:var(--mu);font-size:13px">Banne phone ma problem thay tyare navo phone kholva mate. Code banavi ne diary ma lakhi rakho; code fari dekhase nahi. Navo code banavso to juno bandh thai jashe.</p><div class="row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${S.admRec?'✅ Recovery code banelo che'+(S.admRecAt?' · '+new Date(S.admRecAt).toLocaleDateString():''):'⚠️ Recovery code haju banyo nathi'}</span><button class="sm" id="adm_rec_make" style="color:var(--ac)">${S.admRec?'Navo banavo':'Code banavo'}</button></div>${cur.newRecCode?`<div style="text-align:center;font-size:26px;font-weight:800;letter-spacing:2px;margin:14px 0">${esc(cur.newRecCode)}</div><div style="color:#dc2626;font-size:13px;text-align:center">Aa code atyare lakhi rakho. Page bandh karya pachhi fari nahi dekhay.</div><button class="big" id="adm_rec_copy" style="text-align:center;margin-top:10px">📋 Code copy karo</button>`:''}</div>`;
@@ -918,8 +935,8 @@ function ownerPanel(){
  app.onclick=async e=>{const t=e.target,ds=t.dataset,k=ds.r;
   if(t.id==='adm_rec_make'){if(S.admRec&&!ds.arm){ds.arm=1;t.textContent='Juno code bandh thase, pakku?';return}cur.newRecCode=await admMakeRecovery();ownerPanel();return}
   if(t.id==='adm_rec_copy'){try{await navigator.clipboard.writeText(cur.newRecCode||'');t.textContent='✅ Copy thai gayu'}catch(x){t.textContent='Copy thayu nahi, lakhi rakho'}return}
-  if(ds.admdel!==undefined){if(ds.arm){const wasCurrent=ds.admdel===admDevId();S.admDev=admDevices().filter(x=>x.id!==ds.admdel);save();if(wasCurrent){clearTimeout(admTimer);own=false;location.hash=''}else ownerPanel()}else{ds.arm=1;t.textContent='Sure?'}return}
-  if(k!==undefined){if(ds.arm){if(k[0]==='v')delete S.vpin[k.slice(1)];else delete S.pin[k.slice(1)];save();ownerPanel()}else{ds.arm=1;t.textContent='Sure?'}}
+  if(ds.admdel!==undefined){if(ds.arm){const wasCurrent=ds.admdel===admDevId();{const _dev=admDevices().find(x=>x.id===ds.admdel);if(_dev)binPush('admdev',_dev.id,_dev);S.admDev=admDevices().filter(x=>x.id!==ds.admdel)}save();if(wasCurrent){clearTimeout(admTimer);own=false;location.hash=''}else ownerPanel()}else{ds.arm=1;t.textContent='Sure?'}return}
+  if(k!==undefined){if(ds.arm){{const _i=+k.slice(1),_kind=k[0]==='v'?'v':'h',_val=_kind==='v'?S.vpin[_i]:S.pin[_i];if(_val!==undefined)binPush('pin',k,{kind:_kind,i:_i,val:_val});if(_kind==='v')delete S.vpin[_i];else delete S.pin[_i]}save();ownerPanel()}else{ds.arm=1;t.textContent='Sure?'}}
   else if(ds.rn!==undefined){const i=+ds.rn,h=q('rnm'+i),inp=document.createElement('input');inp.value=S.names[i];inp.style.cssText='font-size:16px;padding:6px;width:50%';h.replaceWith(inp);inp.focus();inp.onblur=()=>{S.names[i]=inp.value.trim()||S.names[i];save();ownerPanel()}}
   else if(ds.dl!==undefined){if(ds.arm){delSm(+ds.dl);ownerPanel()}else{ds.arm=1;t.textContent='Sure? ડેટા પણ જશે'}}
   else if(t.id==='op')setPin('o',0,ownerPanel)};
