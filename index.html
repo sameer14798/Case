@@ -57,7 +57,7 @@ let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સે�
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
 const DEF_ROUTES=['CTM','ESTATE','METRO','UNITED SCHOOL','MADHAV HOMES','SURYAM','RTO','VASTRAL RING ROAD','NEW MANINAGAR','RABARI COLONY 02','AAGMAN','ARBUDANAGAR','ODHAV GIDC','ODHAV ROAD','RADHE CHEMBER','TANMAN','VIDHYANAGAR','ADINATHNAGAR','RABARI COLONY 01','RAJENDRA PARK','RING ROAD','SILVER CITY','SUMINPARK','SURELIYA 1','SURELIYA 2'];
 S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.ck=S.ck||{};S.ex=S.ex||{};S.rb=S.rb||{};S.lv=S.lv||{};S.pu=S.pu||{};S.rm=S.rm||{};S.rp=S.rp||{};S.ct=S.ct||{};S.gone=S.gone||{};S.admDev=Array.isArray(S.admDev)?S.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'User 1':x.label==='પપ્પાનો ફોન'?'User 2':x.label})):[];if(!S.routes||!S.routes.length)S.routes=DEF_ROUTES.slice();
-const VER='v59-today-route';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const VER='v60-view-route-bell';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
 const LS={h:{},bk:{},cp:{},bn:{},ck:{},ex:{},rb:{},lv:{},pu:{},rm:{},rp:{},ct:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
 const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0,puSeed:o.puSeed||0,routes:o.routes||[],admDev:Array.isArray(o.admDev)?o.admDev:[],admRec:o.admRec||'',admRecAt:o.admRecAt||0,rpt:o.rpt||null});
@@ -835,7 +835,7 @@ function hist(i0,ro){
  const bkGroupHtml=(list,paid)=>{const groups={};list.forEach(b=>{const r=b.route||'રૂટ નાખ્યો નથી';(groups[r]=groups[r]||[]).push(b)});return Object.keys(groups).sort((a,b)=>groups[b].reduce((t,x)=>t+(paid?x.amt:rem(x)),0)-groups[a].reduce((t,x)=>t+(paid?x.amt:rem(x)),0)).map(r=>{const g=groups[r],tot=g.reduce((t,x)=>t+(paid?x.amt:rem(x)),0),open=cur.bkOpen&&cur.bkOpen[i0+'|'+(paid?'j':'b')+'|'+r];return `<button data-bkroute="${paid?'j':'b'}|${esc(r)}" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;margin:0 0 8px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font-size:16px;cursor:pointer;text-align:left"><span><b>📍 ${esc(r)}</b><div style="font-size:13px;color:var(--mu)">${g.length} ${paid?'paid':'baki'}</div></span><span style="text-align:right"><b style="color:${paid?'#16a34a':'#dc2626'}">${R(tot)}</b><div>${open?'▴':'▾'}</div></span></button>`+(open?g.map(bkBox).join(''):'')}).join('')};
  const bkUn=L.filter(b=>!b.paid),bkPaid=L.filter(b=>b.paid);
  const bkHtml=(bkUn.length?bkGroupHtml(bkUn,false):'<div class="row">કોઈ બાકી પેમેન્ટ નથી</div>')+(bkPaid.length?`<h2>✅ Paid પેમેન્ટ યાદી · Total Paid ${R(bkPaid.reduce((t,x)=>t+x.amt,0))}</h2>`+bkGroupHtml(bkPaid,true):'');
- const html=(ro?BRAND:'')+`<button class="back" onclick="location.hash='${ro?'':'s'+i0}'">← Back</button><h1>${esc(S.names[i0])} · ${ro?'👁 View':'હિસાબ'}</h1><button class="sm" data-xl="1" style="font-size:15px;color:var(--ac);margin-bottom:4px">📥 Excel ડાઉનલોડ (મહિના પ્રમાણે)</button><h2>મહિના પ્રમાણે (મહિના પર ક્લિક કરો)</h2><div class="row" style="display:block;overflow-x:auto"><table><tr><th>Month</th><th>કમિશન</th><th>ભૂલ</th><th>ઉપાડ</th><th>ચોખ્ખું</th>${ro?'':'<th>ફ્યુલ</th>'}</tr>`+
+ const html=(ro?BRAND+viewRouteBell(i0):'')+`<button class="back" onclick="location.hash='${ro?'':'s'+i0}'">← Back</button><h1>${esc(S.names[i0])} · ${ro?'👁 View':'હિસાબ'}</h1><button class="sm" data-xl="1" style="font-size:15px;color:var(--ac);margin-bottom:4px">📥 Excel ડાઉનલોડ (મહિના પ્રમાણે)</button><h2>મહિના પ્રમાણે (મહિના પર ક્લિક કરો)</h2><div class="row" style="display:block;overflow-x:auto"><table><tr><th>Month</th><th>કમિશન</th><th>ભૂલ</th><th>ઉપાડ</th><th>ચોખ્ખું</th>${ro?'':'<th>ફ્યુલ</th>'}</tr>`+
  (ks.length?ks.map(k=>{const r=mm[k];return `<tr><td><button class="sm" data-mo="${k}" style="color:var(--ac);font-size:15px;${k===m?'font-weight:700':''}">${k.split('-').reverse().join('-')} ${k===m?'▴':'▾'}</button></td><td>${R(sum(r,'cm'))}</td><td>${R(sum(r,'bh'))}</td><td>${R(sum(r,'un'))}</td><td>${R(sum(r,'nc'))}</td>${ro?'':`<td>${R(sum(r,'fu'))}</td>`}</tr>`+(k===m?`<tr><td colspan="${ro?5:6}" style="padding:0 0 10px">${dtab(r,i0,k,ro)}</td></tr>`:'')}).join(''):'<tr><td colspan="'+(ro?5:6)+'">કોઈ ડેટા નથી</td></tr>')+`</table></div>`+
  `<h2>બાકી પેમેન્ટ યાદી · Total બાકી ${R(pend)}</h2>`+af+bkHtml+ckHtml+lvHtml;
  app.innerHTML=html;
@@ -850,6 +850,7 @@ function hist(i0,ro){
   if(ds.mo){cur.month=cur.month===ds.mo?'':ds.mo;cur.open=null;hist(i0,ro);return}
   if(ds.open){cur.open=cur.open===ds.open?null:ds.open;hist(i0,ro);return}
   const br=e.target.closest('[data-bkroute]');if(br){cur.bkOpen=cur.bkOpen||{};const k=i0+'|'+br.dataset.bkroute;cur.bkOpen[k]=!cur.bkOpen[k];hist(i0,ro);return}
+  const vb=e.target.closest('[data-viewbell]');if(vb){cur.viewBell=!cur.viewBell;hist(i0,ro);return}
   if(ro)return;
   const hlvWk=e.target.closest('[data-hlvweek]');if(hlvWk){cur.lvWeek=lvAdd(cur.lvWeek||lvMon(today()),+hlvWk.dataset.hlvweek);hist(i0,ro);const rs=q('raja-sec');if(rs)rs.scrollIntoView();return}
   const hlvDel=e.target.closest('[data-hlvdel]');if(hlvDel){binPush('lv',hlvDel.dataset.hlvdel,S.lv[hlvDel.dataset.hlvdel]);delete S.lv[hlvDel.dataset.hlvdel];save();hist(i0,ro);const rs=q('raja-sec');if(rs)rs.scrollIntoView();return}
@@ -983,6 +984,27 @@ const ROUTE_SCHED=[
  {o:'Bharat',d:'Bharat',days:[['ODHAV GIDC','RAJENDRA PARK'],['ODHAV ROAD','ODHAV GIDC'],['RING ROAD','ODHAV ROAD'],['UNITED SCHOOL','RING ROAD'],['SILVER CITY','UNITED SCHOOL'],['RAJENDRA PARK','SILVER CITY']]},
  {o:'Subhodbhai',d:'Ranchodkaka',days:[['ADINATHNAGAR','ARBUDANAGAR'],['RABARI COLONY 01','ADINATHNAGAR'],['SUMINPARK','RABARI COLONY 01'],['ADINATHNAGAR','SUMINPARK'],['RABARI COLONY 02','ADINATHNAGAR'],['ARBUDANAGAR','RABARI COLONY 02']]}
 ];
+
+const routeNorm=x=>String(x||'').toUpperCase().replace(/\s+/g,'').trim();
+const routeMatch=(sched,bkRoute)=>{const b=routeNorm(bkRoute);if(!b)return false;return String(sched||'').split(' - ').some(x=>routeNorm(x)===b)};
+function viewRouteBell(i0){
+ const nm=String(S.names[i0]||'').toLowerCase();
+ let idx=nm.includes('avinash')?0:nm.includes('dilip')?1:nm.includes('bharat')?2:nm.includes('ranchod')?3:(i0<4?i0:-1);
+ const dow=new Date().getDay(),di=dow-1;
+ const routeName=(idx>=0&&di>=0)?ROUTE_SCHED[idx].days[di][1]:'';
+ const list=routeName?Object.values(S.bk).filter(b=>b.i===i0&&!b.paid&&rem(b)>0&&routeMatch(routeName,b.route)).sort((a,b)=>a.date<b.date?-1:1):[];
+ const tot=list.reduce((t,b)=>t+rem(b),0);
+ const bell=`<button data-viewbell="1" aria-label="Aaje ni baki" style="position:fixed;right:10px;top:42px;z-index:9;width:46px;height:46px;border-radius:50%;border:1px solid var(--bd);background:var(--card);font-size:22px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)">🔔${list.length?`<span style="position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;line-height:20px">${list.length}</span>`:''}</button>`;
+ if(!cur.viewBell)return bell;
+ const panel=`<div style="border:2px solid #dc2626;background:#fff1f2;border-radius:14px;padding:14px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px;color:#dc2626">🔔 Aaje ni Baki (${list.length})</b><button data-viewbell="1" class="sm">✕ Close</button></div>`+
+ (dow===0?`<div style="margin-top:8px;font-size:16px">😴 Aaje Raja (Sunday) — route nathi</div>`:
+  `<div style="margin-top:6px;font-size:16px">🚚 Aaje no route: <b>${esc(routeName)}</b></div>`+
+  (list.length?list.map(b=>`<div class="bk ${age(b.date)>15?'bad old':'bad'}" style="margin:8px 0;background:var(--card)"><div class="bt"><b>${esc(b.name||'-')}</b><span>${R(rem(b))}${b.pays&&b.pays.length?` <small style="color:var(--mu);font-size:12px">/ ${R(b.amt)}</small>`:''}</span></div><div class="bs" style="margin:0;color:var(--ac);font-weight:700">📍 ${esc(b.route||'')}</div><div class="bs">${fmt(b.date)}${ageTag(b)}</div><div class="ba">${b.mob?`<a class="wa s" href="tel:${esc(b.mob)}" style="background:#1d4ed8">📞 Call</a>`:''}<a class="wa s" target="_blank" rel="noopener" href="${esc(waBk(b))}">📲 WhatsApp</a></div></div>`).join('')+
+  `<div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin-top:10px"><span>Total leva na paisa</span><span style="color:#dc2626">${R(tot)}</span></div>`
+  :`<div style="margin-top:8px;color:var(--mu)">Aaje aa route ma baki nathi 🎉</div>`))+
+ `</div>`;
+ return bell+panel;
+}
 function todayRoutePage(){
  const now=new Date(),dow=now.getDay(),di=dow-1; // Mon=0..Sat=5, Sun=-1
  const dayNames=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
