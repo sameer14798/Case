@@ -4,7 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/png" href="gauri-icon-192.png" />
+<link rel="manifest" href="gauri-manifest.json" />
+<meta name="theme-color" content="#137333" />
+<link rel="apple-touch-icon" href="gauri-icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Gauri Vrat" />
 <title>Gauri Vrat</title>
 <style>
   :root{
@@ -520,13 +526,47 @@
     <div class="head-text">
       <h1>Gauri Vrat</h1>
       <p id="headSummary"></p>
+      <div id="yearBar" style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
+        <label style="font-weight:700">Year</label>
+        <select id="yearSel" style="padding:8px;font-size:16px;border:1px solid #ccc;border-radius:9px;background:#fff"></select>
+        <button id="newYearBtn" type="button" style="padding:8px 12px;font-size:15px;font-weight:700;border:1px solid #15803d;border-radius:9px;background:#fff;color:#15803d;cursor:pointer">+ Navu Varas</button>
+        <span id="yearNote" style="font-size:13px;color:#b45309;font-weight:700"></span>
+        <button id="editYearBtn" type="button" style="padding:8px 12px;font-size:15px;font-weight:700;border:1px solid #b45309;border-radius:9px;background:#fff;color:#b45309;cursor:pointer" hidden>✏️ Edit</button>
+        <button id="deleteYearBtn" type="button" style="padding:8px 12px;font-size:15px;font-weight:700;border:1px solid #dc2626;border-radius:9px;background:#fff;color:#dc2626;cursor:pointer" hidden>🗑 Varas Delete</button>
+      </div>
     </div>
-    <button class="sync-pill busy" id="syncPill" type="button" aria-label="Sync status">&#128993; &#2744;&#2751;&#2690;&#2709; &#2725;&#2750;&#2735; &#2715;&#2759;</button>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+      <button class="sync-pill busy" id="syncPill" type="button" aria-label="Sync status">&#128993; &#2744;&#2751;&#2690;&#2709; &#2725;&#2750;&#2735; &#2715;&#2759;</button>
+      <span id="whoLabel" style="font-size:13px;font-weight:700"></span>
+      <button id="installBtn" type="button" style="padding:7px 12px;font-size:14px;font-weight:700;border:1px solid #fff;border-radius:9px;background:#fff;color:#137333;cursor:pointer" hidden>📲 App Install</button>
+      <button id="logoutBtn" type="button" style="padding:7px 12px;font-size:14px;font-weight:700;border:1px solid #dc2626;border-radius:9px;background:#fff;color:#dc2626;cursor:pointer" hidden>Logout</button>
+    </div>
   </header>
+
+  <!-- ============ LOGIN ============ -->
+  <main id="loginView" hidden>
+    <section style="max-width:420px;margin:18px auto">
+      <button class="btn" id="adminLoginTab" type="button" style="width:100%;padding:16px;font-size:18px;margin-bottom:10px">🔐 Admin Login</button>
+      <div id="adminLoginBox" hidden style="border:1px solid #ddd;border-radius:12px;padding:14px;margin-bottom:14px;background:#fff">
+        <p id="adminPinHint" style="margin:0 0 10px;color:#555"></p>
+        <input class="text-input" id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Admin PIN" style="margin-bottom:8px" />
+        <input class="text-input" id="adminPinConfirm" type="password" inputmode="numeric" autocomplete="off" placeholder="Fari Admin PIN lakho (confirm)" style="margin-bottom:8px" hidden />
+        <button class="btn" id="adminLoginBtn" type="button" style="width:100%;padding:14px;font-size:17px">Admin Login</button>
+        <div class="form-error" id="adminLoginError" style="font-size:17px;text-align:center;margin-top:10px"></div>
+      </div>
+      <button class="btn ghost" id="salesmanLoginTab" type="button" style="width:100%;padding:16px;font-size:18px;margin-bottom:10px">👤 Salesman Login</button>
+      <div id="salesmanLoginBox" hidden style="border:1px solid #ddd;border-radius:12px;padding:14px;background:#fff">
+        <div id="salesmanNameBtns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"></div>
+        <input class="text-input" id="salesmanPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Salesman PIN" style="margin-bottom:8px" />
+        <button class="btn" id="salesmanLoginBtn" type="button" style="width:100%;padding:14px;font-size:17px">Salesman Login</button>
+        <div class="form-error" id="salesmanLoginError" style="font-size:17px;text-align:center;margin-top:10px"></div>
+      </div>
+    </section>
+  </main>
 
   <!-- ============ HOME ============ -->
   <main id="homeView">
-    <section aria-labelledby="prodHead">
+    <section aria-labelledby="prodHead" id="productSection">
       <button class="product-toggle" id="productToggleBtn" type="button" aria-expanded="false" aria-controls="productPanel">
         <span class="pt-name">Product</span>
         <span class="pill" id="productCount">0 product</span>
@@ -562,6 +602,25 @@
         <button class="btn small ghost" type="button" id="cancelRouteBtn">Cancel</button>
         <div class="form-error" id="routeError"></div>
       </form>
+    </section>
+
+    <section aria-labelledby="salesmanHead" id="salesmanSection">
+      <button class="product-toggle" id="salesmanToggleBtn" type="button" aria-expanded="false" aria-controls="salesmanPanel">
+        <span class="pt-name" id="salesmanHead">👤 Salesman &amp; Allocate</span>
+        <span class="pill" id="salesmanCount"></span>
+        <span class="arrow" aria-hidden="true">&#8250;</span>
+      </button>
+      <div id="salesmanPanel" hidden style="margin-top:12px">
+      <div id="salesmanList"></div>
+      <button class="add-route-link" id="addSalesmanBtn" type="button">+ Add Salesman</button>
+      <div style="border:1px solid #ddd;border-radius:12px;padding:12px;margin-top:14px;background:#fff">
+        <b>Admin PIN Change</b>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <input class="text-input" id="newAdminPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Navo Admin PIN" style="flex:1;min-width:140px" />
+          <button class="btn small" id="changeAdminPinBtn" type="button">PIN Change</button>
+        </div>
+      </div>
+      </div>
     </section>
   </main>
 
@@ -692,6 +751,36 @@
   /* Juna save karela product ma type nathi — e badha Patti j ganay */
   function isSingle(p){ return !!p && p.type === "single"; }
 
+  /* PIN plain save thato nathi — simple hash j save thay che */
+  function pinHash(pin){
+    var str = "gv$" + String(pin == null ? "" : pin), h1 = 5381, h2 = 52711, i, c;
+    for(i=0;i<str.length;i++){
+      c = str.charCodeAt(i);
+      h1 = ((h1 * 33) ^ c) >>> 0;
+      h2 = ((h2 * 31) + c) >>> 0;
+    }
+    return "h" + h1.toString(36) + "." + h2.toString(36);
+  }
+  function defaultSalesmen(){
+    return [1,2,3,4].map(function(n){
+      return {id:uid(), name:"Salesman " + n, pin:"", routes:[]};
+    });
+  }
+  /* adminPin / salesmen year archive ni bahar rese — varas badlo to pan em j */
+  function normalizeAuth(s){
+    if(typeof s.adminPin !== "string") s.adminPin = "";
+    if(!Array.isArray(s.salesmen)) s.salesmen = defaultSalesmen();
+    s.salesmen = s.salesmen.filter(function(x){ return x && typeof x === "object"; }).map(function(x){
+      return {
+        id: x.id || uid(),
+        name: String(x.name || "Salesman"),
+        pin: typeof x.pin === "string" ? x.pin : "",
+        routes: Array.isArray(x.routes) ? x.routes.filter(function(r){ return typeof r === "string"; }) : []
+      };
+    });
+    return s;
+  }
+
   function loadState(){
     try{
       var raw = localStorage.getItem(STORAGE_KEY);
@@ -700,11 +789,18 @@
         if(s && Array.isArray(s.routes) && Array.isArray(s.products)){
           if(!s.products.length) s.products = [blankProduct()];
           if(!s.orders || typeof s.orders !== "object" || Array.isArray(s.orders)) s.orders = {};
+          if(!s.year) s.year = new Date().getFullYear();
+          if(!s.archive || typeof s.archive !== "object" || Array.isArray(s.archive)) s.archive = {};
+          normalizeAuth(s);
           return s;
         }
       }
     }catch(e){}
     return {
+      year: new Date().getFullYear(),
+      archive:{},
+      adminPin:"",
+      salesmen: defaultSalesmen(),
       products:[blankProduct()],
       routes: SEED_ROUTES.map(function(n){ return {id:uid(),name:n,shops:[]}; }),
       orders:{}
@@ -735,6 +831,42 @@
   var billSearch = "";
   var pasteParsed = [];
   var confirmAction = null;
+
+  /* ================= LOGIN SESSION (aa phone par j) ================= */
+  var SESSION_KEY = "gauriVrat_session_v1";
+  var session = null;
+  try{
+    var rawSession = localStorage.getItem(SESSION_KEY);
+    if(rawSession){
+      var parsedSession = JSON.parse(rawSession);
+      if(parsedSession && (parsedSession.role === "admin" ||
+         (parsedSession.role === "salesman" && parsedSession.id))) session = parsedSession;
+    }
+  }catch(e){}
+  function setSession(next){
+    session = next;
+    try{
+      if(session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else localStorage.removeItem(SESSION_KEY);
+    }catch(e){}
+  }
+  function isAdmin(){ return !!session && session.role === "admin"; }
+  function currentSalesman(){
+    if(!session || session.role !== "salesman") return null;
+    var found = null;
+    (state.salesmen || []).forEach(function(sm){ if(sm.id === session.id) found = sm; });
+    return found;
+  }
+  /* Salesman ne fakt allocate thayela route j dekhay */
+  function visibleRoutes(){
+    if(isAdmin() || !session) return state.routes;
+    var sm = currentSalesman();
+    if(!sm) return [];
+    return state.routes.filter(function(r){ return sm.routes.indexOf(r.id) !== -1; });
+  }
+  function saveAuth(){
+    allowYearSave = true; save(); allowYearSave = false;
+  }
 
   /* ================= FIREBASE SYNC =================
      Hisab valu j Firebase, pan Gauri Vrat no data ALAG jagya ma:
@@ -771,6 +903,18 @@
       }
     }
     if(s.orders && typeof s.orders === "object" && Object.keys(s.orders).length) return true;
+    if(s.archive && Object.keys(s.archive).length) return true;
+    if(s.adminPin) return true;
+    if(Array.isArray(s.salesmen)){
+      for(i=0;i<s.salesmen.length;i++){
+        var sm = s.salesmen[i];
+        if(!sm) continue;
+        if(sm.pin) return true;
+        if(Array.isArray(sm.routes) && sm.routes.length) return true;
+        if(sm.name && !/^Salesman \d+$/.test(sm.name)) return true;
+      }
+      if(s.salesmen.length !== 4) return true;
+    }
     return false;
   }
 
@@ -778,7 +922,26 @@
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
   }
 
+  function latestYear(){
+    var y = state.year || new Date().getFullYear();
+    Object.keys(state.archive || {}).forEach(function(k){ if(+k > y) y = +k; });
+    return y;
+  }
+  function isOldYear(){ return (state.year || 0) < latestYear(); }
+  var allowYearSave = false;
+  var editOldYear = false;
   function save(){
+    if(isOldYear() && !allowYearSave && !editOldYear){
+      toast("Juno varas che — fakt jova mate, ferfar nahi thay");
+      var snap = (state.archive || {})[state.year];
+      if(snap){
+        var c = JSON.parse(JSON.stringify(snap));
+        state.products = c.products; state.routes = c.routes; state.orders = c.orders;
+      }
+      writeLocal();
+      renderProducts(); renderRoutes();
+      return;
+    }
     if(syncArmed) state.updatedAt = Date.now();
     writeLocal();
     if(syncArmed) scheduleUpload();
@@ -839,6 +1002,9 @@
     var s = JSON.parse(JSON.stringify(remoteState));
     if(!s.products.length) s.products = [blankProduct()];
     if(!s.orders || typeof s.orders !== "object" || Array.isArray(s.orders)) s.orders = {};
+    if(!s.year) s.year = new Date().getFullYear();
+    if(!s.archive || typeof s.archive !== "object" || Array.isArray(s.archive)) s.archive = {};
+    normalizeAuth(s);
     s.updatedAt = remoteUpdatedAt || 0;
     state = s;
     writeLocal();
@@ -857,8 +1023,18 @@
         return c;
       });
     }
+    if(session && session.role === "salesman" && !currentSalesman()) setSession(null);
+    renderLogin();
+    applySessionVisibility();
+    renderYearBar();
     renderProducts();
     renderRoutes();
+    if(session && !$("routeView").hidden &&
+       visibleRoutes().indexOf(currentRoute()) === -1){
+      currentRouteId = null;
+      $("routeView").hidden = true;
+      $("homeView").hidden = false;
+    }
     if(!$("routeView").hidden){
       if(currentRoute()) renderRoutePage();
       else $("backBtn").click();
@@ -1228,21 +1404,25 @@
   /* ================= ROUTES (home) ================= */
   function updateSummary(){
     var totalShops = 0, orderedShops = 0;
-    state.routes.forEach(function(r){
+    visibleRoutes().forEach(function(r){
       totalShops += r.shops.length;
       r.shops.forEach(function(s){ if(shopOrderInfo(s.id).hasOrder) orderedShops++; });
     });
-    $("headSummary").textContent = state.routes.length + " route \u00B7 " + totalShops + " shop";
+    $("headSummary").textContent = visibleRoutes().length + " route \u00B7 " + totalShops + " shop";
     var pill = $("allSummaryCount");
     if(pill) pill.textContent = orderedShops + " order shop";
   }
   function renderRoutes(){
-    $("routeCount").textContent = state.routes.length + " route";
+    $("routeCount").textContent = visibleRoutes().length + " route";
     updateSummary();
+    if(isAdmin() && !$("salesmanList").contains(document.activeElement)) renderSalesmen();
 
     var list = $("routeList");
     list.innerHTML = "";
-    state.routes.forEach(function(r){
+    if(session && !isAdmin() && !visibleRoutes().length){
+      list.innerHTML = '<div class="summary-shop-none">Tamne haji koi route allocate thayo nathi. Admin ne kaho.</div>';
+    }
+    visibleRoutes().forEach(function(r){
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "route-row";
@@ -1287,6 +1467,11 @@
 
   /* ================= ROUTE PAGE ================= */
   function openRoute(id){
+    if(session && !isAdmin() &&
+       !visibleRoutes().some(function(r){ return r.id === id; })){
+      toast("Aa route tamne allocate thayo nathi");
+      return;
+    }
     currentRouteId = id;
     summaryOpen = false;
     summarySelection = null;
@@ -1670,7 +1855,7 @@
   }
 
   /* Ek shop no nano bill — khali qty > 0 vala item j */
-  function miniBillHtml(route, shop){
+  function miniBillHtml(route, shop, billNo){
     var saved = savedOrderForShop(shop.id);
     var items = (saved && saved.items && typeof saved.items === "object") ? saved.items : {};
     var lines = [];
@@ -1687,6 +1872,7 @@
     /* Header ma khali shop name, mobile number, route name —
        "Gauri Vrat" ke address bill ma nahi */
     var metaParts = [];
+    if(billNo) metaParts.push("Bill No. " + billNo);
     if(shop.mobile) metaParts.push(esc(shop.mobile));
     metaParts.push("Route: " + esc(route.name));
     var meta = metaParts.join(" \u00B7 ");
@@ -1723,8 +1909,8 @@
     var sheetsHtml = "";
     for(var i = 0; i < shops.length; i += 6){
       sheetsHtml += '<div class="bill-sheet">';
-      shops.slice(i, i + 6).forEach(function(sh){
-        sheetsHtml += miniBillHtml(route, sh);
+      shops.slice(i, i + 6).forEach(function(sh, j){
+        sheetsHtml += miniBillHtml(route, sh, i + j + 1);
       });
       sheetsHtml += "</div>";
     }
@@ -1751,12 +1937,12 @@
   function ensureAllSelections(){
     if(!allRouteSelection){
       allRouteSelection = {ids:{}, known:{}};
-      state.routes.forEach(function(r){
+      visibleRoutes().forEach(function(r){
         allRouteSelection.ids[r.id] = true;
         allRouteSelection.known[r.id] = true;
       });
     }else{
-      state.routes.forEach(function(r){
+      visibleRoutes().forEach(function(r){
         if(!allRouteSelection.known[r.id]){
           allRouteSelection.known[r.id] = true;
           allRouteSelection.ids[r.id] = true;
@@ -1766,7 +1952,7 @@
     if(!allShopSelection){
       allShopSelection = {ids:{}, known:{}};
     }
-    state.routes.forEach(function(r){
+    visibleRoutes().forEach(function(r){
       orderedShopsOf(r).forEach(function(s){
         if(!allShopSelection.known[s.id]){
           allShopSelection.known[s.id] = true;
@@ -1804,11 +1990,11 @@
 
   function renderAllSummary(){
     ensureAllSelections();
-    $("allTotal").textContent = state.routes.length + " route";
+    $("allTotal").textContent = visibleRoutes().length + " route";
     var panel = $("allSummaryPanel");
 
     var routeRows = "";
-    state.routes.forEach(function(r){
+    visibleRoutes().forEach(function(r){
       var info = routeOrderInfo(r);
       routeRows += '<label class="summary-shop' + (allRouteSelection.ids[r.id] ? "" : " unselected") + '">' +
         '<input type="checkbox" data-all-route="' + esc(r.id) + '"' +
@@ -1823,7 +2009,7 @@
       '<div class="summary-head-row"><h3>All Summary</h3>' +
       '<button class="btn small ghost print-btn" type="button" id="allPrintBtn">&#128424; A5 Print</button></div>' +
       '<div class="summary-hint">Je route pasand karo, eni bhegi summary aavse — ' +
-      "2-3-5 route ke badha " + state.routes.length + " route. Order baki vali shop nahi aave.</div>" +
+      "2-3-5 route ke badha " + visibleRoutes().length + " route. Order baki vali shop nahi aave.</div>" +
       '<div class="summary-shortcuts">' +
       '<button class="btn small ghost" type="button" data-all-route-shortcut="all">Badha Route Select</button>' +
       '<button class="btn small ghost" type="button" data-all-route-shortcut="none">Badha Clear</button>' +
@@ -1849,7 +2035,7 @@
       '<div id="allSummaryTotals"></div>';
 
     function selectedRoutes(){
-      return state.routes.filter(function(r){ return !!allRouteSelection.ids[r.id]; });
+      return visibleRoutes().filter(function(r){ return !!allRouteSelection.ids[r.id]; });
     }
     function listedShops(){
       var out = [];
@@ -1864,7 +2050,7 @@
       var data = computeSummary(selected.map(function(x){ return x.shop; }));
       allSummaryCurrent = {routes:selectedRoutes(), data:data};
       $("allRouteSelectedCount").textContent =
-        selectedRoutes().length + " route pasand karya (total " + state.routes.length + " route)";
+        selectedRoutes().length + " route pasand karya (total " + visibleRoutes().length + " route)";
       $("allShopSelectedCount").textContent =
         selected.length + " shop pasand kari (order thayeli total " + listed.length + " shop)";
       $("allShopToggleLabel").textContent = "Shop Select — " + selected.length + " shop pasand";
@@ -1933,7 +2119,7 @@
     panel.querySelectorAll("[data-all-route-shortcut]").forEach(function(b){
       b.addEventListener("click", function(){
         var mode = b.getAttribute("data-all-route-shortcut");
-        state.routes.forEach(function(r){ allRouteSelection.ids[r.id] = (mode === "all"); });
+        visibleRoutes().forEach(function(r){ allRouteSelection.ids[r.id] = (mode === "all"); });
         panel.querySelectorAll("[data-all-route]").forEach(function(cb){
           cb.checked = !!allRouteSelection.ids[cb.getAttribute("data-all-route")];
           cb.closest(".summary-shop").classList.toggle("unselected", !cb.checked);
@@ -1969,7 +2155,7 @@
       if(!allSummaryCurrent) return;
       var routes = allSummaryCurrent.routes;
       var routeText = !routes.length ? "Koi route pasand nathi"
-        : (routes.length === state.routes.length
+        : (routes.length === visibleRoutes().length
           ? "Badha " + routes.length + " route"
           : routes.map(function(r){ return r.name; }).join(", "));
       openPrintPreview(makePrintData("All Summary", routeText, allSummaryCurrent.data), "all");
@@ -2558,6 +2744,18 @@
       prate.textContent = parts.join(" \u00B7 ");
       info.appendChild(pname);
       info.appendChild(prate);
+      var pbox = document.createElement("div");
+      pbox.className = "prate";
+      var pktsBox = parseFloat(p.pktsBox), pattiPkts = parseFloat(p.pattiPkts);
+      if(single){
+        if(isFinite(pktsBox) && pktsBox > 0) pbox.textContent = "Box - " + pktsBox + " pkt";
+      }else{
+        if(isFinite(pktsBox) && pktsBox > 0 && isFinite(pattiPkts) && pattiPkts > 0){
+          var perBox = pktsBox / pattiPkts;
+          pbox.textContent = "Box - " + (Math.round(perBox * 100) / 100) + " patti";
+        }
+      }
+      if(pbox.textContent) info.appendChild(pbox);
       row.appendChild(info);
 
       var qtyWrap = document.createElement("div");
@@ -2640,7 +2838,384 @@
     refresh();
   }
 
+
+  /* ================= LOGIN / SALESMAN ================= */
+  var selectedSalesmanId = null;
+  function renderLogin(){
+    var box = $("salesmanNameBtns");
+    if(box){
+      if(selectedSalesmanId &&
+         !(state.salesmen || []).some(function(sm){ return sm.id === selectedSalesmanId; })){
+        selectedSalesmanId = null;
+      }
+      box.innerHTML = "";
+      (state.salesmen || []).forEach(function(sm){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "👤 " + sm.name;
+        var active = sm.id === selectedSalesmanId;
+        b.style.cssText = "padding:14px 8px;font-size:16px;font-weight:800;border-radius:12px;cursor:pointer;" +
+          (active
+            ? "background:var(--green);color:#fff;border:2px solid var(--green)"
+            : "background:#fff;color:var(--green);border:2px solid var(--green)");
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+        b.addEventListener("click", function(){
+          selectedSalesmanId = sm.id;
+          $("salesmanPinInput").value = "";
+          showLoginError("salesmanLoginError", sm.pin ? "" :
+            sm.name + " no PIN haji Admin e set karyo nathi. Admin ne PIN set karva kaho.");
+          renderLogin();
+          if(sm.pin) $("salesmanPinInput").focus();
+        });
+        box.appendChild(b);
+      });
+    }
+    var firstTime = !state.adminPin;
+    $("adminPinHint").textContent = firstTime
+      ? "Pehli var Admin PIN set karo. Aa PIN thi j Admin khulse, yaad rakho."
+      : "Admin PIN nakho.";
+    $("adminPinConfirm").hidden = !firstTime;
+    $("adminLoginBtn").textContent = firstTime ? "Admin PIN Set Kari Login" : "Admin Login";
+  }
+  function showLoginError(id, msg){
+    var el = $(id);
+    el.textContent = msg;
+    el.classList.toggle("show", !!msg);
+  }
+  function applySessionVisibility(){
+    if(session && session.role === "salesman" && !currentSalesman()) setSession(null);
+    var loggedIn = !!session;
+    $("loginView").hidden = loggedIn;
+    $("logoutBtn").hidden = !loggedIn;
+    $("whoLabel").textContent = !loggedIn ? ""
+      : (isAdmin() ? "🔐 Admin" : "👤 " + currentSalesman().name);
+    $("yearBar").style.display = isAdmin() ? "flex" : "none";
+    $("productSection").hidden = !isAdmin();
+    $("salesmanSection").hidden = !isAdmin();
+    $("addRouteLink").hidden = !isAdmin();
+    if(!isAdmin()) $("addRouteForm").classList.remove("open");
+    if(!loggedIn){
+      $("homeView").hidden = true;
+      $("routeView").hidden = true;
+      $("orderView").hidden = true;
+      $("allView").hidden = true;
+      $("printView").hidden = true;
+      renderLogin();
+    }
+  }
+  function afterLogin(){
+    allRouteSelection = null;
+    allShopSelection = null;
+    currentRouteId = null;
+    $("routeView").hidden = true;
+    $("orderView").hidden = true;
+    $("allView").hidden = true;
+    $("printView").hidden = true;
+    $("homeView").hidden = false;
+    applySessionVisibility();
+    renderYearBar();
+    renderProducts();
+    renderRoutes();
+    window.scrollTo(0,0);
+  }
+  function renderSalesmen(){
+    var list = $("salesmanList");
+    if(!list) return;
+    $("salesmanCount").textContent = (state.salesmen || []).length + " salesman";
+    list.innerHTML = "";
+    (state.salesmen || []).forEach(function(sm){
+      var card = document.createElement("div");
+      card.style.cssText = "border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff";
+      var routeChecks = state.routes.map(function(r){
+        return '<label style="display:inline-flex;gap:5px;align-items:center;margin:0 10px 6px 0;font-size:15px">' +
+          '<input type="checkbox" data-sm-route="' + esc(r.id) + '"' +
+          (sm.routes.indexOf(r.id) !== -1 ? " checked" : "") + " />" + esc(r.name) + "</label>";
+      }).join("");
+      card.innerHTML =
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+          '<input class="text-input" data-sm-name type="text" value="' + esc(sm.name) +
+            '" aria-label="Salesman name" style="flex:1;min-width:150px;font-weight:700" />' +
+          '<span style="font-size:13px;font-weight:700;color:' + (sm.pin ? "#15803d" : "#dc2626") + '">' +
+            (sm.pin ? "PIN set che" : "PIN nathi") + "</span>" +
+          '<button class="btn small ghost" data-sm-delete type="button" style="color:#dc2626">🗑 Delete</button>' +
+        "</div>" +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
+          '<input class="text-input" data-sm-pin type="password" inputmode="numeric" autocomplete="off" ' +
+            'placeholder="Navo PIN lakho" style="flex:1;min-width:140px" />' +
+          '<button class="btn small" data-sm-setpin type="button">PIN Set</button>' +
+        "</div>" +
+        '<div style="margin-top:10px"><b>Route allocate karo</b> ' +
+          '<span data-sm-count style="color:#555;font-size:13px">(' + sm.routes.length + ' route)</span>' +
+          '<div style="margin-top:6px">' + routeChecks + "</div></div>";
+      card.querySelector("[data-sm-name]").addEventListener("change", function(){
+        var v = this.value.trim();
+        if(!v){ this.value = sm.name; return; }
+        sm.name = v;
+        saveAuth(); renderLogin();
+        toast("Salesman name save thayu: " + v);
+      });
+      card.querySelector("[data-sm-setpin]").addEventListener("click", function(){
+        var input = card.querySelector("[data-sm-pin]");
+        var v = input.value.trim();
+        if(v.length < 4){ toast("PIN ochha ma ochho 4 ank no rakho"); input.focus(); return; }
+        sm.pin = pinHash(v);
+        input.value = "";
+        saveAuth(); renderSalesmen();
+        toast(sm.name + " no PIN set thayo");
+      });
+      card.querySelector("[data-sm-delete]").addEventListener("click", function(){
+        if(!confirm(sm.name + " delete karvo che?\nEno login bandh thai jashe, route/order em j rese.")) return;
+        state.salesmen = state.salesmen.filter(function(x){ return x.id !== sm.id; });
+        saveAuth(); renderLogin(); renderSalesmen();
+        toast(sm.name + " delete thayo");
+      });
+      card.querySelectorAll("[data-sm-route]").forEach(function(cb){
+        cb.addEventListener("change", function(){
+          var rid = cb.getAttribute("data-sm-route");
+          if(cb.checked){
+            if(sm.routes.indexOf(rid) === -1) sm.routes.push(rid);
+          }else{
+            sm.routes = sm.routes.filter(function(x){ return x !== rid; });
+          }
+          card.querySelector("[data-sm-count]").textContent = "(" + sm.routes.length + " route)";
+          saveAuth();
+        });
+      });
+      list.appendChild(card);
+    });
+  }
+
+  /* ================= YEAR ================= */
+  function renderYearBar(){
+    var sel = $("yearSel"); if(!sel) return;
+    var years = {};
+    years[state.year] = 1;
+    Object.keys(state.archive || {}).forEach(function(k){ years[k] = 1; });
+    sel.innerHTML = Object.keys(years).sort().map(function(y){
+      return '<option value="' + y + '"' + (+y === state.year ? ' selected' : '') + '>' + y + '</option>';
+    }).join("");
+    $("yearNote").textContent = isOldYear()
+      ? (editOldYear ? "Juno varas — Edit chalu che" : "Juno varas — fakt jova mate") : "";
+    var eb = $("editYearBtn");
+    eb.hidden = !isOldYear();
+    eb.textContent = editOldYear ? "🔒 Edit Bandh" : "✏️ Edit";
+    var yearsCount = Object.keys(years).length;
+    $("deleteYearBtn").hidden = !(yearsCount > 1 && state.year === latestYear());
+  }
+  /* Navu varas ma route id nava hoy che — allocation route name thi fari jodo */
+  function remapAllocations(oldRoutes){
+    var nameById = {}, idByName = {};
+    (oldRoutes || []).forEach(function(r){ nameById[r.id] = r.name; });
+    state.routes.forEach(function(r){ idByName[r.name] = r.id; });
+    (state.salesmen || []).forEach(function(sm){
+      sm.routes = sm.routes.map(function(id){
+        return idByName[nameById[id]] || id;
+      }).filter(function(id, idx, arr){
+        return state.routes.some(function(r){ return r.id === id; }) && arr.indexOf(id) === idx;
+      });
+    });
+  }
+  function switchYear(y){
+    y = +y; if(!y || y === state.year) { renderYearBar(); return; }
+    var oldRoutes = state.routes;
+    state.archive = state.archive || {};
+    state.archive[state.year] = JSON.parse(JSON.stringify({
+      products: state.products, routes: state.routes, orders: state.orders
+    }));
+    var target = state.archive[y];
+    if(target){
+      var c = JSON.parse(JSON.stringify(target));
+      state.products = c.products; state.routes = c.routes; state.orders = c.orders;
+    }else{
+      state.products = [blankProduct()];
+      state.routes = SEED_ROUTES.map(function(n){ return {id:uid(),name:n,shops:[]}; });
+      state.orders = {};
+    }
+    state.year = y;
+    editOldYear = false;
+    remapAllocations(oldRoutes);
+    currentRouteId = null; currentShopId = null; orderDraft = null;
+    $("routeView").hidden = true; $("orderView").hidden = true;
+    $("allView").hidden = true; $("homeView").hidden = false;
+    productCards = state.products.map(function(p){
+      var c2 = copyProduct(p); c2._saved = productSnapshot(p); c2._justSaved = false; return c2;
+    });
+    allowYearSave = true; save(); allowYearSave = false;
+    renderYearBar(); renderProducts(); renderRoutes();
+    toast(y + " varas khulyu");
+  }
+
   /* ================= START ================= */
+  $("adminLoginTab").addEventListener("click", function(){
+    $("adminLoginBox").hidden = !$("adminLoginBox").hidden;
+    if(!$("adminLoginBox").hidden) $("adminPinInput").focus();
+  });
+  $("salesmanLoginTab").addEventListener("click", function(){
+    $("salesmanLoginBox").hidden = !$("salesmanLoginBox").hidden;
+    if(!$("salesmanLoginBox").hidden && selectedSalesmanId) $("salesmanPinInput").focus();
+  });
+  function tryAdminLogin(){
+    var pin = $("adminPinInput").value.trim();
+    if(!state.adminPin){
+      if(pin.length < 4){
+        showLoginError("adminLoginError", "PIN ochha ma ochho 4 ank no rakho.");
+        return;
+      }
+      if(pin !== $("adminPinConfirm").value.trim()){
+        showLoginError("adminLoginError", "Banne PIN sarkha nathi. Fari lakho.");
+        return;
+      }
+      state.adminPin = pinHash(pin);
+      saveAuth();
+      toast("Admin PIN set thayo");
+    }else if(pinHash(pin) !== state.adminPin){
+      showLoginError("adminLoginError", "❌ Wrong PIN");
+      return;
+    }
+    showLoginError("adminLoginError", "");
+    $("adminPinInput").value = "";
+    $("adminPinConfirm").value = "";
+    setSession({role:"admin"});
+    afterLogin();
+  }
+  $("adminLoginBtn").addEventListener("click", tryAdminLogin);
+  /* Sachho PIN lakhta j direct login; khoto hoy to Wrong PIN */
+  var adminPinTimer = null;
+  $("adminPinInput").addEventListener("input", function(){
+    if(!state.adminPin) return;
+    var pin = this.value.trim();
+    clearTimeout(adminPinTimer);
+    if(pin && pinHash(pin) === state.adminPin){ tryAdminLogin(); return; }
+    showLoginError("adminLoginError", "");
+    if(pin.length >= 4){
+      adminPinTimer = setTimeout(function(){
+        if(state.adminPin && pinHash($("adminPinInput").value.trim()) !== state.adminPin){
+          showLoginError("adminLoginError", "❌ Wrong PIN");
+        }
+      }, 700);
+    }
+  });
+  function selectedSalesman(){
+    var found = null;
+    (state.salesmen || []).forEach(function(x){ if(x.id === selectedSalesmanId) found = x; });
+    return found;
+  }
+  function trySalesmanLogin(){
+    var sm = selectedSalesman();
+    if(!sm){
+      showLoginError("salesmanLoginError", "Pela potana name par click karo.");
+      return;
+    }
+    if(!sm.pin){
+      showLoginError("salesmanLoginError",
+        sm.name + " no PIN haji Admin e set karyo nathi. Admin ne PIN set karva kaho.");
+      return;
+    }
+    if(pinHash($("salesmanPinInput").value.trim()) !== sm.pin){
+      showLoginError("salesmanLoginError", "❌ Wrong PIN");
+      return;
+    }
+    showLoginError("salesmanLoginError", "");
+    $("salesmanPinInput").value = "";
+    setSession({role:"salesman", id:sm.id});
+    afterLogin();
+  }
+  $("salesmanLoginBtn").addEventListener("click", trySalesmanLogin);
+  var salesmanPinTimer = null;
+  $("salesmanPinInput").addEventListener("input", function(){
+    var sm = selectedSalesman();
+    if(!sm || !sm.pin) return;
+    var pin = this.value.trim();
+    clearTimeout(salesmanPinTimer);
+    if(pin && pinHash(pin) === sm.pin){ trySalesmanLogin(); return; }
+    showLoginError("salesmanLoginError", "");
+    if(pin.length >= 4){
+      salesmanPinTimer = setTimeout(function(){
+        var sm2 = selectedSalesman();
+        if(sm2 && sm2.pin && pinHash($("salesmanPinInput").value.trim()) !== sm2.pin){
+          showLoginError("salesmanLoginError", "❌ Wrong PIN");
+        }
+      }, 700);
+    }
+  });
+  /* Salesman & Allocate pela thi bandh; button click par khule */
+  $("salesmanToggleBtn").addEventListener("click", function(){
+    var panel = $("salesmanPanel");
+    var open = panel.hidden;
+    panel.hidden = !open;
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+    this.classList.toggle("open", open);
+  });
+  $("logoutBtn").addEventListener("click", function(){
+    setSession(null);
+    allRouteSelection = null;
+    allShopSelection = null;
+    applySessionVisibility();
+    toast("Logout thayu");
+  });
+  $("addSalesmanBtn").addEventListener("click", function(){
+    var def = "Salesman " + ((state.salesmen || []).length + 1);
+    var name = prompt("Salesman nu name lakho:", def);
+    if(name === null) return;
+    name = name.trim() || def;
+    state.salesmen.push({id:uid(), name:name, pin:"", routes:[]});
+    saveAuth(); renderLogin(); renderSalesmen();
+    toast(name + " add thayo. Have eno PIN set kari route allocate karo.");
+  });
+  $("changeAdminPinBtn").addEventListener("click", function(){
+    var v = $("newAdminPin").value.trim();
+    if(v.length < 4){ toast("PIN ochha ma ochho 4 ank no rakho"); return; }
+    if(!confirm("Admin PIN badalvo che?")) return;
+    state.adminPin = pinHash(v);
+    $("newAdminPin").value = "";
+    saveAuth(); renderLogin();
+    toast("Admin PIN badlai gayo");
+  });
+  renderLogin();
+  applySessionVisibility();
+  if(session) $("homeView").hidden = false;
+  renderYearBar();
+  $("yearSel").addEventListener("change", function(){ switchYear(this.value); });
+  $("editYearBtn").addEventListener("click", function(){
+    if(!editOldYear && !confirm(state.year + " juna varas ma Edit chalu karvu che?\nFerfar save thai jashe.")) return;
+    editOldYear = !editOldYear;
+    renderYearBar();
+    toast(editOldYear ? "Edit chalu" : "Edit bandh");
+  });
+  $("deleteYearBtn").addEventListener("click", function(){
+    var y = state.year;
+    var others = Object.keys(state.archive || {}).map(Number).filter(function(k){ return k !== y; });
+    if(!others.length){ toast("Ek j varas che, delete nahi thay"); return; }
+    if(!confirm(y + " varas delete karvu che?\nAa varas no badho data jato rese.")) return;
+    if(!confirm("Pakku? " + y + " varas delete thai jashe, pachhu nahi ave.")) return;
+    var oldRoutesDel = state.routes;
+    var prev = Math.max.apply(null, others);
+    var c = JSON.parse(JSON.stringify(state.archive[prev]));
+    delete state.archive[prev];
+    delete state.archive[y];
+    state.products = c.products; state.routes = c.routes; state.orders = c.orders;
+    state.year = prev; editOldYear = false;
+    remapAllocations(oldRoutesDel);
+    currentRouteId = null; currentShopId = null; orderDraft = null;
+    $("routeView").hidden = true; $("orderView").hidden = true;
+    $("allView").hidden = true; $("homeView").hidden = false;
+    productCards = state.products.map(function(p){
+      var c2 = copyProduct(p); c2._saved = productSnapshot(p); c2._justSaved = false; return c2;
+    });
+    allowYearSave = true; save(); allowYearSave = false;
+    renderYearBar(); renderProducts(); renderRoutes();
+    toast(y + " varas delete thai gayu");
+  });
+  $("newYearBtn").addEventListener("click", function(){
+    var def = latestYear() + 1;
+    var v = prompt("Navu varas lakho (badhu khali chalu thase, juno varas em j rese):", def);
+    if(v === null) return;
+    var y = parseInt(v, 10);
+    if(!y || y < 2000 || y > 2100){ toast("Varas barabar lakho"); return; }
+    if(y === state.year || (state.archive && state.archive[y])){ toast(y + " varas already che"); return; }
+    if(!confirm(y + " navu varas khali chalu karvu che?\nShop, product, order badhu navu nakhvu padse. Juno varas em j rese.")) return;
+    switchYear(y);
+  });
   renderProducts();
   renderRoutes();
   setSyncStatus("busy", "Firebase jode connect thay che");
@@ -2660,6 +3235,34 @@
     }
   });
   startSync();
+})();
+</script>
+<script>
+(function(){
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("gauri-sw.js").catch(function(){});
+    });
+  }
+  var deferredPrompt = null;
+  var btn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    if(btn) btn.hidden = false;
+  });
+  if(btn) btn.addEventListener("click", function(){
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){
+      deferredPrompt = null;
+      btn.hidden = true;
+    });
+  });
+  window.addEventListener("appinstalled", function(){
+    deferredPrompt = null;
+    if(btn) btn.hidden = true;
+  });
 })();
 </script>
 </body>
