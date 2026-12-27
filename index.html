@@ -41,6 +41,91 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;t
 #sync{position:fixed;right:10px;top:6px;padding:4px 10px;border-radius:16px;font-size:12px;font-weight:700;color:#fff;background:#16a34a;z-index:9;cursor:pointer}body{padding-bottom:90px}
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.dc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.dc small{display:block;color:var(--mu);font-size:13px}.dc b{display:block;font-size:22px;margin-top:2px}
 .cov{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;background:#e6e8eb;color:#111}.cb{aspect-ratio:1;border:0;border-radius:50%;font-size:30px;background:linear-gradient(#f4f5f6,#e0e1e3);color:#111;box-shadow:0 2px 5px #0002;cursor:pointer}.cb.op{background:linear-gradient(#d8d9dc,#c9cacd)}.cb.eq{background:linear-gradient(#ffa550,#ff8000);color:#fff}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cov{background:#16191d;color:#eee}:root:not([data-theme="light"]) .cb{background:linear-gradient(#32373e,#292d33);color:#eee}:root:not([data-theme="light"]) .cb.op{background:linear-gradient(#444a53,#3a3f47)}:root:not([data-theme="light"]) .cb.eq{background:linear-gradient(#ffa550,#ff8000);color:#fff}}
+
+/* ===== UMIYA ENTERPRISES: refreshed, mobile-first UI ===== */
+:root{
+ --bg:#f7f3ec;--card:#fffdf9;--tx:#24201d;--mu:#81766c;
+ --ac:#9f252b;--bd:#eadfd2;
+ color-scheme:light;
+}
+body{
+ background:linear-gradient(180deg,#f4e9dc 0,#f8f6f1 260px,var(--bg) 100%);
+ color:var(--tx);font-family:Inter,system-ui,-apple-system,"Noto Sans Gujarati",sans-serif;
+ letter-spacing:.05px;line-height:1.45;
+}
+.w{max-width:620px;padding:clamp(12px,3.8vw,22px);padding-bottom:32px}
+.brand{
+ border-radius:24px;padding:20px;gap:16px;
+ background:linear-gradient(120deg,#501317 0%,#8f2027 58%,#c05a36 100%);
+ box-shadow:0 14px 32px rgba(91,27,25,.20);isolation:isolate;
+}
+.brand-logo{width:76px;height:76px;flex-basis:76px;border-radius:19px;border:2px solid #f4d69a;box-shadow:0 5px 14px #24090b44}
+.brand-name{font-size:clamp(21px,5vw,27px);letter-spacing:.45px}
+.brand-real{font-size:13px;letter-spacing:3.4px}
+.brand-sub{font-size:12px;opacity:.9}
+h1{font-size:23px;letter-spacing:-.35px;margin:16px 0 10px}
+h2{font-size:15px;font-weight:800;color:#8d302e;margin:24px 2px 10px}
+#app>.brand+h1{margin-top:22px}
+#sync{top:10px;right:12px;padding:6px 11px;border:1px solid #ffffff66;box-shadow:0 4px 12px #0002;backdrop-filter:blur(8px)}
+.big{
+ border:1px solid #eadfd2;border-radius:17px;background:var(--card);
+ box-shadow:0 3px 10px rgba(68,42,25,.045);padding:17px 16px;
+ font-size:17px;font-weight:750;line-height:1.3;transition:transform .15s,box-shadow .15s;
+}
+.big:active,.save:active,.jm:active{transform:scale(.985)}
+.nr{gap:9px;margin:9px 0}
+.nr .big{margin:0;min-height:58px}
+.nr .sb{box-shadow:0 5px 13px #0002}
+.ab .big{min-width:76px;font-size:13px;border-radius:13px}
+.row{
+ border:1px solid #eadfd2;border-radius:13px;background:var(--card);
+ padding:10px 12px;margin:8px 0;gap:9px;box-shadow:0 2px 7px #422b1708;
+}
+.row b{font-size:14px;width:82px;flex:0 0 82px;color:#51443b}
+.row input,.row select,.hd input,select,input:not([type="checkbox"]):not([type="radio"]),textarea{
+ border:1px solid #dfd2c4;border-radius:10px;min-height:42px;
+ background:#fffefa;color:#27211c;padding:9px 11px;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:#a52b30!important;box-shadow:0 0 0 3px #a52b3018}
+.row input{font-size:16px}
+.row .amt{font-size:13px;font-weight:750;color:#8d302e}
+.save{
+ border-radius:15px;background:linear-gradient(110deg,#842027,#b33d32);
+ box-shadow:0 8px 18px #8420272a;padding:16px;font-size:17px;
+}
+.back{font-weight:750;border-radius:10px;padding:9px 12px;margin:2px 0 8px;background:#fff9;border:1px solid #eadfd2}
+.sm{font-weight:700;color:#9f252b}
+.tot{border-radius:18px;background:linear-gradient(120deg,#742027,#a82e32);box-shadow:0 8px 20px #84202724;padding:16px}
+.tot div{font-size:16px}
+.tot .f{font-size:21px}
+.dg{gap:10px;margin:14px 0}
+.dc{border:1px solid #eadfd2;border-radius:17px;background:linear-gradient(145deg,#fffefa,#fff8ef);padding:15px;box-shadow:0 4px 12px #422b1708;min-height:92px}
+.dc small{font-size:12px;font-weight:650;letter-spacing:.1px}
+.dc b{font-size:clamp(19px,5vw,24px);color:#722329;overflow-wrap:anywhere}
+table{border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--bd);border-radius:13px;overflow:hidden}
+th{background:#f2e7dc;color:#6d2929;font-weight:800}
+th,td{padding:9px 7px}
+tr:last-child td{border-bottom:0}
+.pay{background:#fffaf2;border:1px solid #eadfd2;border-radius:12px;margin-top:10px;color:#8e292d}
+.bk{border-radius:15px;padding:14px;box-shadow:0 3px 10px #422b1708}
+.bk .bt{font-weight:800}
+.bk input{min-height:42px}
+.bk .jm{border-radius:10px;background:#16834b;padding:10px 13px}
+a.wa,.wa{background:#16834b;border-radius:11px}
+a.wa.s{padding:10px 14px}
+.pin{border-radius:16px;letter-spacing:14px}
+.err{font-weight:700}
+#app button,#app a{ -webkit-tap-highlight-color:transparent}
+#app button:focus-visible,#app a:focus-visible{outline:3px solid #d49a55;outline-offset:2px}
+@media(max-width:390px){
+ .brand{padding:15px;gap:12px}.brand-logo{width:64px;height:64px;flex-basis:64px}
+ .brand-name{font-size:21px}.brand-real{letter-spacing:2.5px}
+ .row{gap:6px;padding:8px}.row b{width:70px;flex-basis:70px;font-size:13px}
+ .row .amt{width:72px;font-size:12px}
+ .ab .big{min-width:65px;padding:8px 7px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
 </style></head><body><div class="w" id="app"></div><div id="sync"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
