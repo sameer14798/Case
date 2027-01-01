@@ -166,7 +166,7 @@ let S={names:['સેલ્સમેન 1','સેલ્સમેન 2','સે�
 try{const s=localStorage.getItem('cc2');if(s)S=JSON.parse(s)}catch(e){}
 const DEF_ROUTES=['CTM','ESTATE','METRO','UNITED SCHOOL','MADHAV HOMES','SURYAM','RTO','VASTRAL RING ROAD','NEW MANINAGAR','RABARI COLONY 02','AAGMAN','ARBUDANAGAR','ODHAV GIDC','ODHAV ROAD','RADHE CHEMBER','TANMAN','VIDHYANAGAR','ADINATHNAGAR','RABARI COLONY 01','RAJENDRA PARK','RING ROAD','SILVER CITY','SUMINPARK','SURELIYA 1','SURELIYA 2'];
 S.d=S.d||{};S.h=S.h||{};S.pin=S.pin||{};S.vpin=S.vpin||{};S.bk=S.bk||{};S.cp=S.cp||{};S.bn=S.bn||{};S.ck=S.ck||{};S.ex=S.ex||{};S.rb=S.rb||{};S.lv=S.lv||{};S.pu=S.pu||{};S.rm=S.rm||{};S.rp=S.rp||{};S.ct=S.ct||{};S.gone=S.gone||{};S.admDev=Array.isArray(S.admDev)?S.admDev.map(x=>({...x,label:x.label==='મારો ફોન'?'User 1':x.label==='પપ્પાનો ફોન'?'User 2':x.label})):[];if(!S.routes||!S.routes.length)S.routes=DEF_ROUTES.slice();
-const VER='v65-remove-slide-salesman-color';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
+const VER='v66-bin-sections-commission-pct';const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,y)=>(a[y]=x[y],a),{}):x);let LASTERR='';let dirty=false,DB=null,synced=false,ST='⏳ સિંક થાય છે…';
 const LS={h:{},bk:{},cp:{},bn:{},ck:{},ex:{},rb:{},lv:{},pu:{},rm:{},rp:{},ct:{},cfg:''};
 const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
 const cfgOf=o=>JSON.stringify({names:o.names||[],pin:o.pin||{},vpin:o.vpin||{},owner:o.owner||null,gone:o.gone||{},bkm:o.bkm||0,puSeed:o.puSeed||0,routes:o.routes||[],admDev:Array.isArray(o.admDev)?o.admDev:[],admRec:o.admRec||'',admRecAt:o.admRecAt||0,rpt:o.rpt||null});
@@ -810,17 +810,18 @@ function page(i){
  <h2>ઉપાડ (ચોખ્ખા કમિશનમાંથી કપાશે)</h2><div class="row"><b>ઉપાડ</b><input type="number" inputmode="decimal" id="up" value="${d.up||''}"></div>
  ${N(d.ub)?`<div class="row"><b>↩ પાછો</b><input type="number" inputmode="decimal" id="ub" value="${d.ub}"></div>`:`<button class="sm" id="addub" style="font-size:15px;margin-top:4px">↩ ઉપાડ પાછો</button>`}
  <div class="tot"><div><span>Cash</span><span id="tc"></span></div><div><span>ઓનલાઇન</span><span id="to"></span></div><div><span>ચેક</span><span id="tck"></span></div><div><span>બાકી</span><span id="tb"></span></div><div><span>ફ્યુલ</span><span id="tf"></span></div><div><span>વાહન ખર્ચ</span><span id="tveh"></span></div>
- <div class="f"><span>Total</span><span id="tt"></span></div><div><span>કમિશન <button id="pm">−</button> <b id="pc"></b>% <button id="pp">+</button></span><span id="cm"></span></div><div><span>ભૂલ (કપાશે)</span><span id="tbh"></span></div><div><span>ઉપાડ (કપાશે)</span><span id="tup"></span></div><div><span>ઉપાડ પાછો (+)</span><span id="tub"></span></div><div class="f"><span>ચોખ્ખું કમિશન</span><span id="nc"></span></div></div>
+ <div class="f"><span>Total</span><span id="tt"></span></div><div><span>કમિશન <button id="pm">−</button> <input id="pcin" type="number" inputmode="decimal" step="0.05" min="0" style="width:72px;text-align:center;font-weight:700;padding:4px">% <button id="pp">+</button></span><span id="cm"></span></div><div><span>ભૂલ (કપાશે)</span><span id="tbh"></span></div><div><span>ઉપાડ (કપાશે)</span><span id="tup"></span></div><div><span>ઉપાડ પાછો (+)</span><span id="tub"></span></div><div class="f"><span>ચોખ્ખું કમિશન</span><span id="nc"></span></div></div>
  <div id="warn"></div><button class="save" id="sv">${cur.edit?'💾 ફેરફાર સેવ કરો':'💾 સેવ કરો ('+fmt(dt)+')'}</button><span id="ms">${!cur.edit&&hc(i,dt)?'✓ આ Dateનું સેવ કરેલું છે':''}</span>`;
  function calc(){
   let cash=0;D.forEach((x,k)=>{const v=x[0]*N(d.c[k]);cash+=v;q('a'+k).textContent=R(v)});
   const bk=d.b.reduce((s,x)=>s+N(x.a),0),on=d.o.reduce((s,v)=>s+N(v),0),ck=d.ck.reduce((s,x)=>s+N(x.a),0),tot=cash+on+ck+bk+N(d.fu)+N(d.veh),pc=(d.p===undefined?2:d.p),cm=tot*pc/100,nc=cm-N(d.bh)-N(d.up)+N(d.ub);
   q('tc').textContent=R(cash);q('to').textContent=R(on);q('tck').textContent=R(ck);q('tb').textContent=R(bk);q('tf').textContent=R(N(d.fu));q('tveh').textContent=R(N(d.veh));
-  q('tt').textContent=R(tot);q('cm').textContent=R(cm);q('tbh').textContent='− '+R(N(d.bh));q('tup').textContent='− '+R(N(d.up));q('tub').textContent='+ '+R(N(d.ub));q('pc').textContent=pc;q('nc').textContent=R(nc);
+  q('tt').textContent=R(tot);q('cm').textContent=R(cm);q('tbh').textContent='− '+R(N(d.bh));q('tup').textContent='− '+R(N(d.up));q('tub').textContent='+ '+R(N(d.ub));if(document.activeElement!==q('pcin'))q('pcin').value=Number(pc).toFixed(2);q('nc').textContent=R(nc);
   last={i,date:dt,route:d.route||'',cash,on,chq:ck,bk,fu:N(d.fu),veh:N(d.veh),tot,pc,cm,bh:N(d.bh),up:N(d.up),ub:N(d.ub),un:N(d.up)-N(d.ub),nc};
   q('wa').href=WA(dayText(i,dt,last));
  }
  app.oninput=e=>{const t=e.target;
+  if(t.id==='pcin'){const v=parseFloat(t.value);d.p=isNaN(v)?0:Math.max(0,Math.min(100,Math.round(v*100)/100));lsave();q('ms').textContent='';calc();return}
   if(t.dataset.c!==undefined)d.c[t.dataset.c]=t.value;
   else if(t.dataset.bn!==undefined)d.b[t.dataset.bn].n=t.value;
   else if(t.dataset.ba!==undefined)d.b[t.dataset.ba].a=t.value;
@@ -833,8 +834,9 @@ function page(i){
   lsave();q('ms').textContent='';calc()};
  app.onchange=e=>{if(e.target.id==='hroute'){d.route=e.target.value;d.b.forEach(x=>{if(!x.rm)x.r=d.route});d.ck.forEach(x=>{if(!x.rm)x.r=d.route});lsave();page(i);return}if(e.target.dataset.kr!==undefined){const k=+e.target.dataset.kr;d.ck[k].r=e.target.value;d.ck[k].rm=1;lsave();page(i);return}if(e.target.dataset.br!==undefined){const k=+e.target.dataset.br;d.b[k].r=e.target.value;d.b[k].rm=1;lsave();page(i);return}if(e.target.id==='dt'&&e.target.value){cur.date=e.target.value;page(i)}};
  q('rn').onclick=()=>{const h=q('nm');const inp=document.createElement('input');inp.value=S.names[i];inp.style.cssText='font-size:18px;padding:6px;width:55%';h.replaceWith(inp);inp.focus();inp.onblur=()=>{S.names[i]=inp.value.trim()||S.names[i];save();page(i)}};
- const st=v=>{d.p=Math.round(((d.p===undefined?2:d.p)+v)*10)/10;lsave();q('ms').textContent='';calc()};
- q('pm').onclick=()=>st(-0.1);q('pp').onclick=()=>st(0.1);
+ const st=v=>{d.p=Math.max(0,Math.round(((d.p===undefined?2:Number(d.p)||0)+v)*100)/100);lsave();q('ms').textContent='';calc()};
+ q('pm').onclick=()=>st(-0.05);q('pp').onclick=()=>st(0.05);
+ q('pcin').onfocus=e=>e.target.select();q('pcin').onblur=e=>{e.target.value=(d.p===undefined?2:Number(d.p)||0).toFixed(2)};
  q('hs').onclick=()=>{location.hash='h'+i};q('cp').onclick=()=>setPin('h',i,()=>page(i));
  q('clr').onclick=()=>{const b=q('clr');if(b.dataset.arm){const _dk=i+'|'+dt+ek;if(S.d[_dk])binPush('draft',_dk,{...S.d[_dk],key:_dk});delete S.d[_dk];save();page(i)}else{b.dataset.arm=1;b.textContent='Sure? ફરી દબાવો'}};
  if(q('addub'))q('addub').onclick=()=>{q('addub').outerHTML='<div class="row"><b>↩ પાછો</b><input type="number" inputmode="decimal" id="ub" value=""></div>';q('ub').focus()};
@@ -907,19 +909,25 @@ function delBkOf(k){
  ((x.snap&&x.snap.b)||[]).forEach(r=>{const nm=(r.n||'').trim(),a=N(r.a);if(!(nm||a))return;const id=Object.keys(S.bk).find(z=>{const b=S.bk[z];return !b.src&&!b.solo&&b.i===x.i&&b.date===x.date&&b.name===nm&&b.amt===a});if(id){gone.bk.push(S.bk[id]);delete S.bk[id]}});
  binPush('h',k,x,gone);
 }
+let binOpen={};
 function binPage(){
  const lim=Date.now()-30*864e5;Object.keys(S.rb).forEach(k=>{if((S.rb[k].ts||0)<lim)delete S.rb[k]});
  const bytes=JSON.stringify(S).length,mb=bytes/1048576,pct=Math.min(100,mb/1024*100);const meter=`<div class="dc" style="margin:8px 0"><b style="font-size:15px;${pct>=80?'color:#dc2626':''}">📦 Firebase Storage: ${mb<1?Math.round(bytes/1024)+' KB':mb.toFixed(1)+' MB'} / 1 GB Used (${pct<1?pct.toFixed(2):Math.round(pct)}%)</b><div style="height:8px;border-radius:4px;background:var(--bd);margin-top:6px"><div style="height:8px;border-radius:4px;background:${pct>=80?'#dc2626':'#16a34a'};width:${Math.max(1,pct)}%"></div></div>${pct>=80?'<div style="color:#dc2626;font-weight:700;font-size:14px;margin-top:6px">⚠️ Storage bharava aavi che, juni photo delete karo</div>':''}</div>`;
 const L=Object.values(S.rb).sort((a,b)=>b.ts-a.ts);
- app.innerHTML=`<button class="back" onclick="location.hash=\'a\'">← Back</button><h1>🗑 Recycle Bin</h1><p style="color:var(--mu);font-size:13px;margin:0 0 8px">ડિલીટ થયેલું અહીં ૩૦ Days સુધી રહેશે. "પાછું લાવો" થી પહેલા જેવું થઈ જશે.</p>`+meter+(L.length?L.map(r=>`<div class="bk" style="border-color:var(--bd);background:var(--card)"><div class="bt"><b style="font-size:16px;margin:0">${esc(r.label||r.type)}</b></div><div class="bs">ડિલીટ: ${new Date(r.ts).toLocaleString()}${r.type==='h'&&r.extra&&((r.extra.bk||[]).length||(r.extra.ck||[]).length)?` · સાથે ${(r.extra.bk||[]).length} બાકી, ${(r.extra.ck||[]).length} ચેક`:''}</div><div class="ba"><button class="jm" data-brs="${r.id}">↩ પાછું લાવો</button><button class="sm" data-bpd="${r.id}">✕ કાયમ માટે Delete</button></div></div>`).join(''):'<div class="row">Recycle Bin ખાલી છે</div>');
+ const SEC=[['bk','⏳ બાકી'],['ck','🧾 Cheque'],['h','📋 Hisab'],['pu','🏭 Purchase'],['ct','📦 Khali Cartoon'],['rp','🔄 Replacement'],['rm','📌 Reminder'],['lv','🏖 Leave'],['bn','🏦 Bank / Fuel / Vehicle'],['sm','👤 Salesman / PIN'],['rpt','📅 Report'],['oth','📦 બીજું']];
+ const secOf=t=>({bk:'bk',bkpay:'bk',ck:'ck',h:'h',draft:'h',pu:'pu',ct:'ct',rp:'rp',rpphoto:'rp',rm:'rm',lv:'lv',bn:'bn',ex:'bn',sm:'sm',pin:'sm',admdev:'sm',cppay:'sm',rpt:'rpt'})[t]||'oth';
+ const card=r=>`<div class="bk" style="border-color:var(--bd);background:var(--card)"><div class="bt"><b style="font-size:16px;margin:0">${esc(r.label||r.type)}</b></div><div class="bs">ડિલીટ: ${new Date(r.ts).toLocaleString()}${r.type==='h'&&r.extra&&((r.extra.bk||[]).length||(r.extra.ck||[]).length)?` · સાથે ${(r.extra.bk||[]).length} બાકી, ${(r.extra.ck||[]).length} ચેક`:''}</div><div class="ba"><button class="jm" data-brs="${r.id}">↩ પાછું લાવો</button><button class="sm" data-bpd="${r.id}">✕ કાયમ માટે Delete</button></div></div>`;
+ const secs=SEC.map(([k,lb])=>{const items=L.filter(r=>secOf(r.type)===k);if(!items.length)return'';const open=!!binOpen[k];return `<button class="big" data-bsec="${k}" style="margin:0 0 8px;padding:12px;font-size:16px;text-align:left">${open?'▾':'▸'} ${lb} (${items.length})</button>`+(open?items.map(card).join(''):'')}).join('');
+ app.innerHTML=`<button class="back" onclick="location.hash='a'">← Back</button><h1>🗑 Recycle Bin</h1><p style="color:var(--mu);font-size:13px;margin:0 0 8px">ડિલીટ થયેલું અહીં ૩૦ Days સુધી રહેશે. Section પર tap કરો એટલે ખુલશે. "પાછું લાવો" થી પહેલા જેવું થઈ જશે.</p>`+meter+(L.length?secs:'<div class="row">Recycle Bin ખાલી છે</div>');
  app.oninput=app.onchange=null;
  app.onclick=e=>{const t=e.target,ds=t.dataset||{};
+  if(ds.bsec){binOpen[ds.bsec]=!binOpen[ds.bsec];binPage();return}
   if(ds.brs){binRestore(ds.brs);binPage();return}
   if(ds.bpd){if(t.dataset.arm){delete S.rb[ds.bpd];save();binPage()}else{t.dataset.arm=1;t.textContent='Sure?'}}};
 }
 function detail(x,ro){
  const s=x.snap,L=(a,b)=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${a}</span><b>${b}</b></div>`;
- let h=(x.route?L('📍 Route',esc(x.route)):'')+L('💵 Cash',R(x.cash))+L('📱 ઓનલાઇન',R(x.on))+L('🧾 ચેક',R(x.chq||0))+L('⏳ બાકી',R(x.bk))+L('⛽ ફ્યુલ',R(x.fu))+L('🔧 Vehicle Expense',R(x.veh||0))+L('Total',R(x.tot))+L('કમિશન '+x.pc+'%',R(x.cm))+L('❌ ભૂલ કપાઈ',R(x.bh))+L('💸 ઉપાડ કપાયો',R(x.up||0))+(x.ub?L('↩ ઉપાડ પાછો',R(x.ub)):'')+L('ચોખ્ખું કમિશન',R(x.nc));
+ let h=(x.route?L('📍 Route',esc(x.route)):'')+L('💵 Cash',R(x.cash))+L('📱 ઓનલાઇન',R(x.on))+L('🧾 ચેક',R(x.chq||0))+L('⏳ બાકી',R(x.bk))+L('⛽ ફ્યુલ',R(x.fu))+L('🔧 Vehicle Expense',R(x.veh||0))+L('Total',R(x.tot))+L('કમિશન '+(Number(x.pc)||0).toFixed(2)+'%',R(x.cm))+L('❌ ભૂલ કપાઈ',R(x.bh))+L('💸 ઉપાડ કપાયો',R(x.up||0))+(x.ub?L('↩ ઉપાડ પાછો',R(x.ub)):'')+L('ચોખ્ખું કમિશન',R(x.nc));
  if(s){
   const nt=D.map((z,k)=>N(s.c[k])?`${z[1]}: ${N(s.c[k])} = ${R(z[0]*N(s.c[k]))}`:'').filter(Boolean);
   const ckl=(s.ck||[]).filter(z=>z.n||N(z.a)).map(z=>esc(z.n||'-')+': '+R(N(z.a))+(z.d?' · ચેક '+fmt(z.d):''));if(ckl.length)h+='<div style="margin-top:6px;color:var(--mu)">🧾 ચેક:<br>'+ckl.join('<br>')+'</div>';
